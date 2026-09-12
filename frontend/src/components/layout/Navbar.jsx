@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, LogOut, ArrowRight, Inbox } from "lucide-react";
+import { ChevronDown, Menu, LogOut, ArrowRight, Inbox, PenSquare } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -108,11 +108,18 @@ export function Navbar() {
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 </div>
                 {user.role === "admin" && (
-                  <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-3 py-2.5 text-sm font-medium text-forest focus:bg-secondary">
-                    <Link to="/admin/leads" data-testid="nav-admin-leads-link">
-                      <Inbox className="mr-2 h-4 w-4" /> Leads Inbox
-                    </Link>
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-3 py-2.5 text-sm font-medium text-forest focus:bg-secondary">
+                      <Link to="/admin/leads" data-testid="nav-admin-leads-link">
+                        <Inbox className="mr-2 h-4 w-4" /> Leads Inbox
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-3 py-2.5 text-sm font-medium text-forest focus:bg-secondary">
+                      <Link to="/admin/content" data-testid="nav-admin-content-link">
+                        <PenSquare className="mr-2 h-4 w-4" /> Content Editor
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
                 )}
                 <DropdownMenuItem
                   data-testid="nav-logout-btn"

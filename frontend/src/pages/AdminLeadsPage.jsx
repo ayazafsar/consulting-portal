@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { Reveal } from "../components/Reveal";
+import { AdminNav } from "../components/admin/AdminNav";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "../components/ui/dropdown-menu";
@@ -234,6 +235,7 @@ export default function AdminLeadsPage() {
               <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh
             </button>
           </div>
+          <AdminNav />
         </Reveal>
 
         <Reveal delay={0.08}>

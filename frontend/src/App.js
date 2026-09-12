@@ -15,6 +15,7 @@ import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import ComingSoonPage from "@/pages/ComingSoonPage";
 import AdminLeadsPage from "@/pages/AdminLeadsPage";
+import AdminContentPage from "@/pages/AdminContentPage";
 import { CATEGORIES } from "@/data/categories";
 
 function ScrollToTop() {
@@ -57,6 +58,7 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/admin/leads" element={<AdminLeadsPage />} />
+              <Route path="/admin/content" element={<AdminContentPage />} />
               {CATEGORIES.map((c) => (
                 <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
               ))}

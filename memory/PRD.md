@@ -55,8 +55,17 @@ kinetic masked hero, editorial marquee, parallax).
 - Navbar: "Leads Inbox" link in the admin avatar menu
 - Fix: intake "current stage" field no longer clobbers the lead pipeline status (renamed to current_stage)
 
+## Implemented (2026-09-12, iteration 3)
+- Admin Content Editor at /admin/content: tabbed CMS for Services, Testimonials, FAQs, Case Studies
+  (add / edit / delete with two-step confirm, slide-over forms, display-order control, icon picker for services)
+  plus a Site & Footer tab (brand mission, contact details, social links, landing-page proof metrics)
+- Backend: admin-only POST/PUT/DELETE /api/content/{name} with per-collection validation, PUT /api/content/site
+- Shared AdminGuard (guests → sign-in prompt, non-admins → access denied) and AdminNav pills linking
+  Leads Inbox ↔ Content Editor; both linked from the admin avatar menu
+- Verified live: FAQ edit appeared on the public landing page instantly; add/delete testimonial round-trip OK
+
 ## Backlog / Remaining
-- P0: Admin content editor for CMS collections (services, testimonials, FAQs, case studies, site/footer)
+- P0: (none blocking — core admin CRM + CMS live)
 - P1: Fill real content per category hub; real contact details, social links, owner notification email
       (needs owner's real email address), calendar booking integration (e.g. Cal.com/Calendly)
 - P1: User dashboard (profile management per category #5), Google sign-in (category #3)

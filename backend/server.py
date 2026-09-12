@@ -478,6 +478,116 @@ async def get_content(name: str):
     return await db[_CONTENT_COLLECTIONS[name]].find({}, {"_id": 0}).sort("order", 1).to_list(200)
 
 
+# ---------------- CMS content (admin write) ----------------
+
+class ServiceInput(BaseModel):
+    slug: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=120)
+    outcome: str = Field(min_length=1, max_length=120)
+    icon: str = Field(default="Compass", max_length=40)
+    path: str = Field(default="/", max_length=120)
+    description: str = Field(min_length=1, max_length=600)
+    order: int = 0
+
+
+class TestimonialInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    role: str = Field(default="", max_length=160)
+    quote: str = Field(min_length=1, max_length=800)
+    order: int = 0
+
+
+class FaqInput(BaseModel):
+    question: str = Field(min_length=1, max_length=240)
+    answer: str = Field(min_length=1, max_length=1500)
+    order: int = 0
+
+
+class CaseStudyInput(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="", max_length=120)
+    before: str = Field(min_length=1, max_length=500)
+    after: str = Field(min_length=1, max_length=500)
+    outcome: str = Field(default="", max_length=120)
+    quote: str = Field(default="", max_length=500)
+    order: int = 0
+
+
+class SiteContentInput(BaseModel):
+    mission: str = Field(default="", max_length=800)
+    contact: dict = {}
+    socials: dict = {}
+    metrics: list = []
+
+
+_CONTENT_WRITE = {
+    "services": ("services", ServiceInput),
+    "testimonials": ("testimonials", TestimonialInput),
+    "faqs": ("faqs", FaqInput),
+    "case-studies": ("case_studies", CaseStudyInput),
+}
+
+
+@api_router.post("/content/{name}", status_code=201)
+async def create_content(name: str, data: dict, admin: dict = Depends(require_admin)):
+    if name not in _CONTENT_WRITE:
+        raise HTTPException(status_code=404, detail="Unknown content type")
+    coll, model = _CONTENT_WRITE[name]
+    try:
+        doc = model(**data).model_dump()
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Invalid content: {e}")
+    doc["id"] = str(uuid.uuid4())
+    await db[coll].insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.put("/content/site")
+async def update_site_content(data: SiteContentInput, admin: dict = Depends(require_admin)):
+    doc = data.model_dump()
+    doc.update({
+        "id": "site",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_by": admin["email"],
+    })
+    await db.site_content.update_one({"id": "site"}, {"$set": doc}, upsert=True)
+    return doc
+
+
+@api_router.put("/content/{name}/{doc_id}")
+async def update_content(name: str, doc_id: str, data: dict, admin: dict = Depends(require_admin)):
+    if name not in _CONTENT_WRITE:
+        raise HTTPException(status_code=404, detail="Unknown content type")
+    coll, model = _CONTENT_WRITE[name]
+    existing = await db[coll].find_one({"id": doc_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Document not found")
+    merged = {**existing, **data, "id": doc_id}
+    try:
+        doc = model(**merged).model_dump()
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Invalid content: {e}")
+    doc.update({
+        "id": doc_id,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_by": admin["email"],
+    })
+    await db[coll].update_one({"id": doc_id}, {"$set": doc})
+    return doc
+
+
+@api_router.delete("/content/{name}/{doc_id}")
+async def delete_content(name: str, doc_id: str, admin: dict = Depends(require_admin)):
+    if name not in _CONTENT_WRITE:
+        raise HTTPException(status_code=404, detail="Unknown content type")
+    coll, _ = _CONTENT_WRITE[name]
+    result = await db[coll].delete_one({"id": doc_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return {"status": "deleted"}
+
+
 @api_router.get("/categories")
 async def get_categories():
     return await db.categories.find({}, {"_id": 0}).sort("order", 1).to_list(100)
