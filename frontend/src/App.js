@@ -16,6 +16,9 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import ComingSoonPage from "@/pages/ComingSoonPage";
 import AdminLeadsPage from "@/pages/AdminLeadsPage";
 import AdminContentPage from "@/pages/AdminContentPage";
+import TutoringPage from "@/pages/TutoringPage";
+import QuranicStudiesPage from "@/pages/QuranicStudiesPage";
+import CourseDetailPage from "@/pages/CourseDetailPage";
 import { CATEGORIES } from "@/data/categories";
 
 function ScrollToTop() {
@@ -59,7 +62,10 @@ function App() {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/admin/leads" element={<AdminLeadsPage />} />
               <Route path="/admin/content" element={<AdminContentPage />} />
-              {CATEGORIES.map((c) => (
+              <Route path="/services/online-tutoring" element={<TutoringPage />} />
+              <Route path="/quranic-studies" element={<QuranicStudiesPage />} />
+              <Route path="/quranic-studies/:courseId" element={<CourseDetailPage />} />
+              {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies"].includes(c.slug)).map((c) => (
                 <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
               ))}
               <Route path="/privacy-policy" element={<ComingSoonPage slug="privacy-policy" />} />

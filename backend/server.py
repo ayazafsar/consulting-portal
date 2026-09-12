@@ -607,6 +607,348 @@ async def track_event(event: AnalyticsEvent, request: Request):
     return {"status": "tracked"}
 
 
+# ---------------- Online Tutoring & Quranic Studies ----------------
+
+SLOT_HOURS = [9, 10, 11, 12, 14, 15, 16, 17]
+
+TUTORS_SEED = [
+    {"name": "Dr. Amina Yusuf", "subject": "Quranic Arabic & Tajweed", "order": 1,
+     "bio": "PhD in Quranic Studies with 12 years of teaching experience across three continents.",
+     "tags": ["Tajweed", "Quranic Arabic", "Tafsir"], "rate": 25, "rating": 4.9, "sessions_held": 320},
+    {"name": "Bilal Ahmed", "subject": "IELTS & Academic English", "order": 2,
+     "bio": "Certified IELTS trainer who has coached 400+ students to band 7.0 and above.",
+     "tags": ["IELTS", "TOEFL", "Academic Writing"], "rate": 20, "rating": 4.8, "sessions_held": 410},
+    {"name": "Sarah Chen", "subject": "Career & Interview Coaching", "order": 3,
+     "bio": "Former tech recruiter turned career strategist. Specializes in career transitions and interviews.",
+     "tags": ["Interviews", "Career Switch", "CV Review"], "rate": 30, "rating": 5.0, "sessions_held": 265},
+    {"name": "Ustadh Omar Farooq", "subject": "Quran Memorization (Hifz)", "order": 4,
+     "bio": "Ijazah-certified memorization coach with a structured retention system used worldwide.",
+     "tags": ["Hifz", "Revision Plans", "Ijazah Prep"], "rate": 22, "rating": 4.9, "sessions_held": 380},
+]
+
+COURSES_SEED = [
+    {"title": "Foundations of Tajweed", "level": "Beginner", "category": "Tajweed", "order": 1,
+     "instructor": "Ustadh Omar Farooq", "duration": "8 weeks", "lessons": 16, "price": 0,
+     "description": "Master the rules of proper Quranic recitation from the ground up — articulation points, letter characteristics, and the core rules of noon sakinah — in small live cohorts.",
+     "outcomes": ["Articulate every letter from its correct point of origin",
+                  "Apply the rules of noon sakinah and tanween in recitation",
+                  "Recite short surahs with confident, rule-based tajweed"],
+     "curriculum": ["Makharij: points of articulation", "Sifaat: letter characteristics",
+                    "Noon Sakinah & Tanween rules", "Rules of Meem Sakinah",
+                    "Madd: elongation rules", "Recitation practicum & feedback"]},
+    {"title": "Quran Memorization: Juz Amma", "level": "Intermediate", "category": "Hifz", "order": 2,
+     "instructor": "Ustadh Omar Farooq", "duration": "12 weeks", "lessons": 36, "price": 49,
+     "description": "A structured memorization journey through the 30th juz with a proven retention system, weekly accountability, and one-on-one recitation checks.",
+     "outcomes": ["Memorize Juz Amma with accurate tajweed",
+                  "Build a sustainable daily memorization routine",
+                  "Pass a full recitation assessment with confidence"],
+     "curriculum": ["Building your daily Hifz routine", "An-Naba to Al-Buruj",
+                    "At-Tariq to Al-Fajr", "Al-Balad to Al-Qadr",
+                    "Al-Bayyina to An-Nas", "Grand revision & recitation assessment"]},
+    {"title": "Tafsir of the Last Ten Surahs", "level": "Intermediate", "category": "Tafsir", "order": 3,
+     "instructor": "Dr. Amina Yusuf", "duration": "6 weeks", "lessons": 12, "price": 39,
+     "description": "Understand the meanings, context, and life lessons of the most frequently recited surahs, drawing on classical and contemporary scholarship.",
+     "outcomes": ["Explain the theme and context of each of the last ten surahs",
+                  "Connect classical tafsir to daily life decisions",
+                  "Recite with understanding, not just sound"],
+     "curriculum": ["Methodology of tafsir", "Al-Fatiha: the opening", "Al-Ikhlas to An-Nas",
+                    "Revelation context (asbab an-nuzul)", "Themes of the short surahs", "Reflection & application seminar"]},
+    {"title": "Quranic Arabic for Beginners", "level": "Beginner", "category": "Arabic", "order": 4,
+     "instructor": "Dr. Amina Yusuf", "duration": "10 weeks", "lessons": 20, "price": 59,
+     "description": "Learn to read and understand Quranic Arabic without any prior background — script, vocabulary, and grammar patterns drawn directly from the Quran.",
+     "outcomes": ["Read Quranic script fluently without transliteration",
+                  "Recognize the 300 most frequent Quranic words",
+                  "Parse basic sentence structures in short surahs"],
+     "curriculum": ["The Arabic alphabet & script", "Reading with vowels (harakat)",
+                    "High-frequency Quranic vocabulary", "Nominal sentences",
+                    "Verbal sentences & past tense", "Guided reading of short surahs"]},
+    {"title": "Advanced Recitation & Ijazah Preparation", "level": "Advanced", "category": "Tajweed", "order": 5,
+     "instructor": "Dr. Amina Yusuf", "duration": "16 weeks", "lessons": 32, "price": 129,
+     "description": "An intensive track for serious students aiming at ijazah certification — advanced tajweed rules, recitation chains, and mock examinations.",
+     "outcomes": ["Recite the entire mus'haf with mastery-level tajweed",
+                  "Complete mock ijazah examinations under exam conditions",
+                  "Prepare a certified recitation chain (sanad) portfolio"],
+     "curriculum": ["Advanced sifaat & opposition rules", "Waqf & ibtida: stopping rules",
+                    "Qira'at overview", "Full-juz recitation audits",
+                    "Mock ijazah examination I", "Mock ijazah examination II"]},
+]
+
+
+def booking_confirmation_html(session: dict) -> str:
+    name = escape(session["name"])
+    tutor = escape(session["tutor_name"])
+    try:
+        when = datetime.strptime(f"{session['date']} {session['time']}", "%Y-%m-%d %H:%M").strftime("%A, %B %d, %Y at %H:%M")
+    except Exception:
+        when = f"{session['date']} {session['time']}"
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#FAF9F5;padding:32px 0;"><tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
+        'style="background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">'
+        '<tr><td style="background:#0A291E;padding:28px 32px;">'
+        f'<p style="margin:0;color:#D4AF37;font-size:12px;letter-spacing:3px;text-transform:uppercase;">{escape(EMAIL_FROM_NAME)}</p>'
+        f'<h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;">Your session is booked, {name}</h1>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 32px;color:#0F1A15;font-size:15px;line-height:1.6;">'
+        f'<p><strong>Tutor:</strong> {tutor}</p>'
+        f'<p><strong>When:</strong> {escape(when)} (GMT)</p>'
+        + (f'<p><strong>Topic:</strong> {escape(session["topic"])}</p>' if session.get("topic") else "")
+        + '<p>Your secure meeting link will be emailed to you before the session begins. '
+        'You can view or cancel this session anytime under My Sessions on the Online Tutoring page.</p>'
+        f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/services/online-tutoring" '
+        'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">View my sessions</a></p>'
+        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        'We never ask for your password or payment details by email.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+def enrollment_confirmation_html(course: dict, name: str) -> str:
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#FAF9F5;padding:32px 0;"><tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
+        'style="background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">'
+        '<tr><td style="background:#0A291E;padding:28px 32px;">'
+        f'<p style="margin:0;color:#D4AF37;font-size:12px;letter-spacing:3px;text-transform:uppercase;">{escape(EMAIL_FROM_NAME)}</p>'
+        f'<h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;">You are enrolled, {escape(name)}</h1>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 32px;color:#0F1A15;font-size:15px;line-height:1.6;">'
+        f'<p><strong>Course:</strong> {escape(course["title"])}</p>'
+        f'<p><strong>Instructor:</strong> {escape(course["instructor"])} · <strong>Duration:</strong> {escape(course["duration"])}</p>'
+        '<p>Your instructor will reach out with your orientation details and first session schedule. '
+        'Course materials and schedules will appear on the course page as they are released.</p>'
+        f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/quranic-studies" '
+        'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">Browse more courses</a></p>'
+        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        'We never ask for your password or payment details by email.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+async def _send_booking_email(session: dict):
+    try:
+        await send_email(to=session["email"],
+                         subject=f"Session booked with {session['tutor_name']}",
+                         html=booking_confirmation_html(session))
+        await db.tutoring_sessions.update_one({"id": session["id"]}, {"$set": {"confirmation_email_sent": True}})
+    except Exception as e:
+        logger.error(f"Booking email failed for session {session.get('id')}: {e}")
+
+
+async def _send_enrollment_email(course: dict, name: str, email: str, enrollment_id: str):
+    try:
+        await send_email(to=email, subject=f"You're enrolled in {course['title']}",
+                         html=enrollment_confirmation_html(course, name))
+        await db.enrollments.update_one({"id": enrollment_id}, {"$set": {"confirmation_email_sent": True}})
+    except Exception as e:
+        logger.error(f"Enrollment email failed for {enrollment_id}: {e}")
+
+
+async def _optional_user(request: Request):
+    token = request.cookies.get("access_token")
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.InvalidTokenError:
+        return None
+    return await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+
+
+def _session_past(session: dict) -> bool:
+    try:
+        return f"{session['date']}T{session['time']}:00" < datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    except Exception:
+        return False
+
+
+class BookingInput(BaseModel):
+    tutor_id: str
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    topic: Optional[str] = Field(default=None, max_length=200)
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class RatingInput(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    feedback: Optional[str] = Field(default=None, max_length=600)
+
+
+class EnrollInput(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+
+
+@api_router.get("/tutors")
+async def list_tutors():
+    return await db.tutors.find({}, {"_id": 0}).sort("order", 1).to_list(50)
+
+
+@api_router.get("/tutors/{tutor_id}/availability")
+async def tutor_availability(tutor_id: str, date: str):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        raise HTTPException(status_code=400, detail="Invalid date")
+    tutor = await db.tutors.find_one({"id": tutor_id})
+    if not tutor:
+        raise HTTPException(status_code=404, detail="Tutor not found")
+    booked = await db.tutoring_sessions.find(
+        {"tutor_id": tutor_id, "date": date, "status": {"$ne": "cancelled"}},
+        {"_id": 0, "time": 1},
+    ).to_list(50)
+    booked_times = {b["time"] for b in booked}
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    slots = []
+    for h in SLOT_HOURS:
+        t = f"{h:02d}:00"
+        available = t not in booked_times
+        if date < today or (date == today and h <= now.hour):
+            available = False
+        slots.append({"time": t, "available": available})
+    return {"date": date, "slots": slots}
+
+
+@api_router.post("/tutoring/book", status_code=201)
+async def book_session(data: BookingInput, request: Request):
+    tutor = await db.tutors.find_one({"id": data.tutor_id})
+    if not tutor:
+        raise HTTPException(status_code=404, detail="Tutor not found")
+    hour = int(data.time.split(":")[0])
+    if hour not in SLOT_HOURS:
+        raise HTTPException(status_code=400, detail="Invalid time slot")
+    today = datetime.now(timezone.utc)
+    if data.date < today.strftime("%Y-%m-%d") or (
+        data.date == today.strftime("%Y-%m-%d") and hour <= today.hour
+    ):
+        raise HTTPException(status_code=400, detail="That slot is in the past")
+    clash = await db.tutoring_sessions.find_one(
+        {"tutor_id": data.tutor_id, "date": data.date, "time": data.time, "status": {"$ne": "cancelled"}}
+    )
+    if clash:
+        raise HTTPException(status_code=409, detail="That slot was just taken — please pick another")
+    user = await _optional_user(request)
+    session = {
+        "id": str(uuid.uuid4()),
+        "tutor_id": tutor["id"],
+        "tutor_name": tutor["name"],
+        "tutor_subject": tutor["subject"],
+        "date": data.date,
+        "time": data.time,
+        "topic": data.topic,
+        "notes": data.notes,
+        "name": data.name.strip(),
+        "email": data.email.lower(),
+        "user_id": user["id"] if user else None,
+        "rate": tutor.get("rate"),
+        "status": "upcoming",
+        "confirmation_email_sent": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.tutoring_sessions.insert_one(session)
+    if EMAIL_KEY:
+        asyncio.create_task(_send_booking_email(session))
+    session.pop("_id", None)
+    return session
+
+
+@api_router.get("/tutoring/my-sessions")
+async def my_sessions(user: dict = Depends(get_current_user)):
+    sessions = await db.tutoring_sessions.find(
+        {"email": user["email"]}, {"_id": 0}
+    ).sort([("date", -1), ("time", -1)]).to_list(200)
+    for s in sessions:
+        s["past"] = _session_past(s)
+        if s["past"] and s["status"] == "upcoming":
+            s["status"] = "completed"
+    return sessions
+
+
+@api_router.post("/tutoring/sessions/{session_id}/cancel")
+async def cancel_session(session_id: str, user: dict = Depends(get_current_user)):
+    session = await db.tutoring_sessions.find_one({"id": session_id})
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session["email"] != user["email"]:
+        raise HTTPException(status_code=403, detail="Not your session")
+    if session["status"] == "cancelled":
+        return {"status": "cancelled"}
+    if _session_past(session):
+        raise HTTPException(status_code=400, detail="Past sessions can't be cancelled")
+    await db.tutoring_sessions.update_one(
+        {"id": session_id},
+        {"$set": {"status": "cancelled", "cancelled_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    return {"status": "cancelled"}
+
+
+@api_router.post("/tutoring/sessions/{session_id}/rate")
+async def rate_session(session_id: str, data: RatingInput, user: dict = Depends(get_current_user)):
+    session = await db.tutoring_sessions.find_one({"id": session_id})
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session["email"] != user["email"]:
+        raise HTTPException(status_code=403, detail="Not your session")
+    if not _session_past(session):
+        raise HTTPException(status_code=400, detail="You can rate the session after it takes place")
+    await db.tutoring_sessions.update_one(
+        {"id": session_id},
+        {"$set": {"rating": data.rating, "feedback": data.feedback,
+                  "rated_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    return {"status": "rated"}
+
+
+@api_router.get("/quranic-courses")
+async def list_courses():
+    return await db.quranic_courses.find({}, {"_id": 0}).sort("order", 1).to_list(50)
+
+
+@api_router.get("/quranic-courses/{course_id}")
+async def get_course(course_id: str):
+    course = await db.quranic_courses.find_one({"id": course_id}, {"_id": 0})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return course
+
+
+@api_router.post("/quranic-courses/{course_id}/enroll", status_code=201)
+async def enroll_course(course_id: str, data: EnrollInput, request: Request):
+    course = await db.quranic_courses.find_one({"id": course_id})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    email = data.email.lower()
+    existing = await db.enrollments.find_one({"course_id": course_id, "email": email})
+    if existing:
+        raise HTTPException(status_code=409, detail="You're already enrolled in this course")
+    user = await _optional_user(request)
+    enrollment = {
+        "id": str(uuid.uuid4()),
+        "course_id": course_id,
+        "course_title": course["title"],
+        "name": data.name.strip(),
+        "email": email,
+        "user_id": user["id"] if user else None,
+        "status": "active",
+        "confirmation_email_sent": False,
+        "enrolled_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.enrollments.insert_one(enrollment)
+    if EMAIL_KEY:
+        asyncio.create_task(_send_enrollment_email(course, enrollment["name"], email, enrollment["id"]))
+    enrollment.pop("_id", None)
+    return enrollment
+
+
+@api_router.get("/quranic-courses/my/enrollments")
+async def my_enrollments(user: dict = Depends(get_current_user)):
+    return await db.enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
+
+
 # ---------------- Health ----------------
 
 @api_router.get("/")
@@ -773,6 +1115,8 @@ async def startup():
     await seed_collection("case_studies", CASE_STUDIES_SEED)
     await seed_collection("categories", CATEGORIES_SEED)
     await seed_collection("site_content", [SITE_SEED])
+    await seed_collection("tutors", TUTORS_SEED)
+    await seed_collection("quranic_courses", COURSES_SEED)
 
 
 app.include_router(api_router)

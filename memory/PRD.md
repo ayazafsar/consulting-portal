@@ -64,17 +64,33 @@ kinetic masked hero, editorial marquee, parallax).
   Leads Inbox ↔ Content Editor; both linked from the admin avatar menu
 - Verified live: FAQ edit appeared on the public landing page instantly; add/delete testimonial round-trip OK
 
+## Implemented (2026-09-12, iteration 4)
+- Online Tutoring hub (/services/online-tutoring): 4 seeded tutors with subjects/rates/ratings, booking
+  sheet with 14-day date strip + GMT slot picker (booked/past slots blocked, double-booking → 409),
+  confirmation email, My Sessions (login-gated, keyed by account email) with cancel (two-step confirm)
+  and post-session star rating + feedback
+- Quranic Studies hub (/quranic-studies): 5 seeded courses with category + level filters, course detail
+  pages (/quranic-studies/:id) with outcomes/curriculum/instructor/sticky enroll card, enrollment with
+  confirmation email (duplicate enrollment → 409), My Learning list for logged-in users
+- Backend: tutors, quranic_courses, tutoring_sessions, enrollments collections; availability engine;
+  optional-auth booking (guests can book/enroll, accounts see their history); email notes that meeting
+  links are sent before sessions (no fake links)
+- Both hubs removed from Coming Soon rotation; nav/footer links now land on live pages
+- Note: confirmation emails to fake domains (e.g. @example.com test accounts) are rejected by the email
+  proxy with 422 — expected; real recipient addresses deliver fine (verified with resend.dev test address)
+
 ## Backlog / Remaining
-- P0: (none blocking — core admin CRM + CMS live)
-- P1: Fill real content per category hub; real contact details, social links, owner notification email
-      (needs owner's real email address), calendar booking integration (e.g. Cal.com/Calendly)
-- P1: User dashboard (profile management per category #5), Google sign-in (category #3)
-- P2: Full builds of category features (tutoring booking + payments, cart, blogs CMS, resource hub,
-      research papers, training certificates, AI mock interviews, SOP library)
+- P0: (none blocking — core admin CRM + CMS live; 2 of 12 category hubs fully built)
+- P1: Fill real contact details + socials (owner must supply — editable now via Admin → Content Editor →
+      Site & Footer); calendar booking stays manual per owner decision (revisit when they pick Calendly/Cal.com)
+- P1: Admin managers for tutors & courses (currently seed-data); user dashboard (profile management);
+      Google sign-in
+- P2: Payments for paid sessions/courses, real video-link generation (Zoom/Teams), session reminders,
+      remaining category hubs (blogs, resource hub, research papers, training, interview prep, etc.)
 - P2: Analytics dashboard for admin (events are already being collected)
 
 ## Next Tasks
-1. Admin panel (leads inbox + content editor)
-2. Calendar booking link inside confirmation email + success screen
-3. Replace placeholder contact info/socials with real ones (owner input needed)
-4. Begin priority category hub (user choice: likely Online Tutoring or Quranic Studies)
+1. Owner supplies real contact details → enter via Content Editor → Site & Footer (no code needed)
+2. Admin tutor/course manager in the admin area
+3. Calendar link decision (Calendly/Cal.com URL vs. keep manual 24-hour callback)
+4. Next category hub (blogs or training)
