@@ -1,0 +1,75 @@
+import { useEffect } from "react";
+import "@/App.css";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import Lenis from "lenis";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/context/AuthContext";
+import { LeadModalProvider } from "@/context/LeadModalContext";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { MobileCTA } from "@/components/layout/MobileCTA";
+import LandingPage from "@/pages/LandingPage";
+import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import ComingSoonPage from "@/pages/ComingSoonPage";
+import { CATEGORIES } from "@/data/categories";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+function App() {
+  useEffect(() => {
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    window.__lenis = lenis;
+    let rafId;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      window.__lenis = null;
+    };
+  }, []);
+
+  return (
+    <div className="App">
+      <BrowserRouter>
+        <AuthProvider>
+          <LeadModalProvider>
+            <ScrollToTop />
+            <Navbar />
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              {CATEGORIES.map((c) => (
+                <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
+              ))}
+              <Route path="/privacy-policy" element={<ComingSoonPage slug="privacy-policy" />} />
+              <Route path="/terms-of-service" element={<ComingSoonPage slug="terms-of-service" />} />
+              <Route path="*" element={<ComingSoonPage slug="404" />} />
+            </Routes>
+            <Footer />
+            <MobileCTA />
+            <Toaster richColors position="top-center" />
+          </LeadModalProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </div>
+  );
+}
+
+export default App;

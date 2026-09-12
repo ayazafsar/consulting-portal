@@ -1,0 +1,661 @@
+from dotenv import load_dotenv
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / ".env")
+
+import asyncio
+import ipaddress
+import logging
+import os
+import re
+import secrets
+import uuid
+from datetime import datetime, timedelta, timezone
+from html import escape
+from html.parser import HTMLParser
+from typing import Optional
+from urllib.parse import urlparse
+
+import bcrypt
+import httpx
+import jwt
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, EmailStr, Field
+
+mongo_url = os.environ["MONGO_URL"]
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ["DB_NAME"]]
+
+JWT_ALGORITHM = "HS256"
+JWT_SECRET = os.environ["JWT_SECRET"]
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+
+EMAIL_BASE_URL = "https://integrations.emergentagent.com"
+EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Learn Your Way Consultants")
+EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO")
+
+logger = logging.getLogger(__name__)
+
+app = FastAPI(title="Learn Your Way Consultants API")
+api_router = APIRouter(prefix="/api")
+
+
+# ---------------- Auth helpers ----------------
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+
+def create_access_token(user_id: str, email: str) -> str:
+    payload = {"sub": user_id, "email": email, "type": "access",
+               "exp": datetime.now(timezone.utc) + timedelta(minutes=15)}
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def create_refresh_token(user_id: str) -> str:
+    payload = {"sub": user_id, "type": "refresh",
+               "exp": datetime.now(timezone.utc) + timedelta(days=7)}
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def set_auth_cookies(response: Response, user_id: str, email: str):
+    response.set_cookie("access_token", create_access_token(user_id, email),
+                        httponly=True, secure=True, samesite="none", max_age=900, path="/")
+    response.set_cookie("refresh_token", create_refresh_token(user_id),
+                        httponly=True, secure=True, samesite="none", max_age=604800, path="/")
+
+
+def public_user(user: dict) -> dict:
+    user = dict(user)
+    user.pop("_id", None)
+    user.pop("password_hash", None)
+    return user
+
+
+async def get_current_user(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+
+async def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+
+# ---------------- Email (managed Resend proxy) ----------------
+
+_SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "goo.gl", "rebrand.ly")
+_CRED_ASK = ("reply with your password", "reply with the code", "send your password", "cvv",
+             "send us your password", "enter your password below", "confirm your card number",
+             "your full card number", "seed phrase", "recovery phrase", "verify your card",
+             "social security number", "confirm your bank details")
+_HOSTISH = re.compile(r"\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})", re.I)
+
+
+def _host_ok(host: str) -> bool:
+    if not host or "xn--" in host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        pass
+    return not any(host == s or host.endswith("." + s) for s in _SHORTENERS)
+
+
+def _same_site(shown: str, real: str) -> bool:
+    return shown == real or real.endswith("." + shown) or shown.endswith("." + real)
+
+
+class _EmailScan(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags, self.urls, self.anchors = set(), [], []
+        self._href, self._text = None, []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.add(tag.lower())
+        self.urls += [v for k, v in attrs if k.lower() in ("href", "src") and v]
+        if tag.lower() == "a":
+            self._href = dict((k.lower(), v) for k, v in attrs).get("href")
+            self._text = []
+
+    def handle_data(self, data):
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self._href is not None:
+            self.anchors.append((self._href, "".join(self._text)))
+            self._href, self._text = None, []
+
+
+def _assert_safe_email(subject: str, html: str) -> None:
+    scan = _EmailScan()
+    scan.feed(html)
+    if scan.tags & {"form", "input", "textarea", "select"}:
+        raise ValueError("No forms or input fields in email (G2)")
+    body = f"{subject}\n{html}".lower()
+    for p in _CRED_ASK:
+        if p in body:
+            raise ValueError(f"Email asks the recipient for credentials: {p!r} (G2)")
+    for url in scan.urls:
+        low = url.strip().lower()
+        if low.startswith(("mailto:", "tel:", "cid:", "#")):
+            continue
+        if not low.startswith("https://"):
+            raise ValueError(f"Email links/assets must be absolute https: {url!r} (G3)")
+        host = urlparse(low).hostname or ""
+        if not _host_ok(host) or urlparse(low).username is not None:
+            raise ValueError(f"Shortened, numeric-host or credential-bearing URL: {url!r} (G3)")
+    for href, text in scan.anchors:
+        real = urlparse(href.strip().lower()).hostname or ""
+        if not real:
+            continue
+        for m in _HOSTISH.finditer(text):
+            if not _same_site(m.group(1).lower(), real):
+                raise ValueError(f"Anchor text {m.group(1)!r} != real link host {real!r} (G3)")
+
+
+async def send_email(*, to: str, subject: str, html: str, reply_to: Optional[str] = None):
+    _assert_safe_email(subject, html)
+    payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+    if reply_to or EMAIL_REPLY_TO:
+        payload["contact_email"] = reply_to or EMAIL_REPLY_TO
+    async with httpx.AsyncClient(timeout=30) as http:
+        resp = await http.post(f"{EMAIL_BASE_URL}/api/v1/email/send",
+                               headers={"X-Email-Key": EMAIL_KEY}, json=payload)
+    resp.raise_for_status()
+    return resp.json().get("id")
+
+
+def lead_confirmation_html(lead: dict) -> str:
+    name = escape(lead["name"])
+    goal = escape(lead.get("goal") or "your next step")
+    site = FRONTEND_URL
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#FAF9F5;padding:32px 0;"><tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
+        'style="background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">'
+        '<tr><td style="background:#0A291E;padding:28px 32px;">'
+        '<p style="margin:0;color:#D4AF37;font-size:12px;letter-spacing:3px;text-transform:uppercase;">'
+        f'{escape(EMAIL_FROM_NAME)}</p>'
+        f'<h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;">We received your request, {name}</h1>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 32px;color:#0F1A15;font-size:15px;line-height:1.6;">'
+        '<p>Thank you for requesting a <strong>free strategy call</strong> with our consulting team.</p>'
+        f'<p><strong>Your focus area:</strong> {goal}</p>'
+        '<p><strong>What happens next:</strong> a consultant will personally reach out within 24 hours '
+        'to schedule your call at a time that suits you.</p>'
+        '<p style="margin:28px 0;">'
+        f'<a href="{site}" style="background:#134E3A;color:#ffffff;text-decoration:none;'
+        'padding:12px 24px;border-radius:999px;font-weight:bold;">Explore our services</a></p>'
+        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        'We never ask for your password or payment details by email.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+async def _send_lead_email(lead: dict):
+    try:
+        await send_email(
+            to=lead["email"],
+            subject="Your free strategy call request is received",
+            html=lead_confirmation_html(lead),
+        )
+        await db.leads.update_one({"id": lead["id"]}, {"$set": {"confirmation_email_sent": True}})
+    except Exception as e:
+        logger.error(f"Lead confirmation email failed for lead {lead.get('id')}: {e}")
+
+
+# ---------------- Input models ----------------
+
+PASSWORD_RE = re.compile(r"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,15}$")
+
+
+class RegisterInput(BaseModel):
+    first_name: str = Field(min_length=1, max_length=60)
+    last_name: str = Field(min_length=1, max_length=60)
+    email: EmailStr
+    phone: str
+    password: str
+
+
+class LoginInput(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class ForgotInput(BaseModel):
+    email: EmailStr
+
+
+class ResetInput(BaseModel):
+    token: str
+    password: str
+
+
+class LeadCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    phone: Optional[str] = Field(default=None, max_length=30)
+    role: Optional[str] = Field(default=None, max_length=60)
+    goal: str = Field(min_length=2, max_length=120)
+    status: Optional[str] = Field(default=None, max_length=60)
+    timeline: Optional[str] = Field(default=None, max_length=60)
+    country: Optional[str] = Field(default=None, max_length=60)
+    preferred_time: Optional[str] = Field(default=None, max_length=60)
+    area_of_interest: Optional[str] = Field(default=None, max_length=120)
+    source: str = Field(default="unknown", max_length=120)
+
+
+class NotifyInput(BaseModel):
+    email: EmailStr
+    topic: str = Field(min_length=1, max_length=120)
+
+
+class AnalyticsEvent(BaseModel):
+    event_type: str = Field(min_length=1, max_length=60)
+    payload: dict = {}
+
+
+# ---------------- Auth routes ----------------
+
+@api_router.post("/auth/register", status_code=201)
+async def register(data: RegisterInput, response: Response):
+    email = data.email.lower()
+    if not re.fullmatch(r"\d{11}", data.phone):
+        raise HTTPException(status_code=400, detail="Phone number must be exactly 11 digits.")
+    if not PASSWORD_RE.match(data.password):
+        raise HTTPException(status_code=400,
+                            detail="Password must be 8-15 characters with letters, numbers, and a special character.")
+    if await db.users.find_one({"email": email}):
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
+    user = {
+        "id": str(uuid.uuid4()),
+        "first_name": data.first_name.strip(),
+        "last_name": data.last_name.strip(),
+        "name": f"{data.first_name.strip()} {data.last_name.strip()}",
+        "email": email,
+        "phone": data.phone,
+        "password_hash": hash_password(data.password),
+        "role": "user",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.users.insert_one(user)
+    set_auth_cookies(response, user["id"], email)
+    return public_user(user)
+
+
+@api_router.post("/auth/login")
+async def login(data: LoginInput, request: Request, response: Response):
+    email = data.email.lower()
+    ip = request.client.host if request.client else "unknown"
+    identifier = f"{ip}:{email}"
+    now_iso = datetime.now(timezone.utc).isoformat()
+    attempts = await db.login_attempts.find_one({"identifier": identifier})
+    if attempts and attempts.get("locked_until") and attempts["locked_until"] > now_iso:
+        raise HTTPException(status_code=429, detail="Too many failed attempts. Try again in 15 minutes.")
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(data.password, user["password_hash"]):
+        count = (attempts.get("count", 0) if attempts else 0) + 1
+        update = {"count": count, "last_attempt": now_iso}
+        if count >= 5:
+            update["locked_until"] = (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat()
+            update["count"] = 0
+        await db.login_attempts.update_one({"identifier": identifier}, {"$set": update}, upsert=True)
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    await db.login_attempts.delete_one({"identifier": identifier})
+    set_auth_cookies(response, user["id"], email)
+    return public_user(user)
+
+
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    response.delete_cookie("refresh_token", path="/")
+    return {"status": "logged_out"}
+
+
+@api_router.get("/auth/me")
+async def me(user: dict = Depends(get_current_user)):
+    return user
+
+
+@api_router.post("/auth/refresh")
+async def refresh(request: Request, response: Response):
+    token = request.cookies.get("refresh_token")
+    if not token:
+        raise HTTPException(status_code=401, detail="No refresh token")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "refresh":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    user = await db.users.find_one({"id": payload["sub"]})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    response.set_cookie("access_token", create_access_token(user["id"], user["email"]),
+                        httponly=True, secure=True, samesite="none", max_age=900, path="/")
+    return {"status": "refreshed"}
+
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(data: ForgotInput):
+    email = data.email.lower()
+    user = await db.users.find_one({"email": email})
+    if user:
+        token = secrets.token_urlsafe(32)
+        await db.password_reset_tokens.insert_one({
+            "token": token, "email": email, "used": False,
+            "expires_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
+        })
+        logger.info(f"Password reset link for {email}: {FRONTEND_URL}/reset-password?token={token}")
+    return {"status": "ok", "message": "If that email exists, a reset link has been sent."}
+
+
+@api_router.post("/auth/reset-password")
+async def reset_password(data: ResetInput):
+    if not PASSWORD_RE.match(data.password):
+        raise HTTPException(status_code=400,
+                            detail="Password must be 8-15 characters with letters, numbers, and a special character.")
+    rec = await db.password_reset_tokens.find_one({"token": data.token, "used": False})
+    if not rec or rec["expires_at"] < datetime.now(timezone.utc).isoformat():
+        raise HTTPException(status_code=400, detail="Reset link is invalid or expired.")
+    await db.users.update_one({"email": rec["email"]},
+                              {"$set": {"password_hash": hash_password(data.password)}})
+    await db.password_reset_tokens.update_one({"token": data.token}, {"$set": {"used": True}})
+    return {"status": "ok", "message": "Password updated. You can now log in."}
+
+
+# ---------------- Leads / CRM ----------------
+
+@api_router.post("/leads", status_code=201)
+async def create_lead(data: LeadCreate, request: Request):
+    lead = data.model_dump()
+    lead["email"] = lead["email"].lower()
+    lead.update({
+        "id": str(uuid.uuid4()),
+        "status": "new",
+        "confirmation_email_sent": False,
+        "ip": request.client.host if request.client else None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    await db.leads.insert_one(lead)
+    if EMAIL_KEY:
+        asyncio.create_task(_send_lead_email(lead))
+    return {"id": lead["id"], "status": "received",
+            "message": "Thank you. A consultant will reach out within 24 hours."}
+
+
+@api_router.get("/leads")
+async def list_leads(admin: dict = Depends(require_admin)):
+    return await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
+@api_router.post("/notify", status_code=201)
+async def notify_me(data: NotifyInput):
+    await db.notify_list.update_one(
+        {"email": data.email.lower(), "topic": data.topic},
+        {"$set": {"email": data.email.lower(), "topic": data.topic,
+                  "created_at": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"status": "subscribed"}
+
+
+# ---------------- CMS content (public read) ----------------
+
+@api_router.get("/content/site")
+async def get_site_content():
+    doc = await db.site_content.find_one({"id": "site"}, {"_id": 0})
+    return doc or {}
+
+
+_CONTENT_COLLECTIONS = {
+    "services": "services",
+    "testimonials": "testimonials",
+    "faqs": "faqs",
+    "case-studies": "case_studies",
+}
+
+
+@api_router.get("/content/{name}")
+async def get_content(name: str):
+    if name not in _CONTENT_COLLECTIONS:
+        raise HTTPException(status_code=404, detail="Unknown content type")
+    return await db[_CONTENT_COLLECTIONS[name]].find({}, {"_id": 0}).sort("order", 1).to_list(200)
+
+
+@api_router.get("/categories")
+async def get_categories():
+    return await db.categories.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+
+
+# ---------------- Analytics ----------------
+
+@api_router.post("/analytics/events", status_code=201)
+async def track_event(event: AnalyticsEvent, request: Request):
+    await db.analytics_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "event_type": event.event_type,
+        "payload": event.payload,
+        "ip": request.client.host if request.client else None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"status": "tracked"}
+
+
+# ---------------- Health ----------------
+
+@api_router.get("/")
+async def root():
+    return {"message": "Learn Your Way Consultants API", "status": "ok"}
+
+
+@api_router.get("/health")
+async def health():
+    return {"status": "healthy"}
+
+
+# ---------------- Seed data ----------------
+
+SERVICES_SEED = [
+    {"slug": "educational-consultation", "title": "Educational Consulting",
+     "outcome": "Clear academic roadmap", "icon": "MessagesSquare",
+     "path": "/services/educational-consultation", "order": 1,
+     "description": "One-on-one consultation for students and parents — from choosing the right program to building a semester-by-semester academic plan."},
+    {"slug": "career-planning", "title": "Career Development",
+     "outcome": "Direction & confidence", "icon": "Compass",
+     "path": "/services/career-planning", "order": 2,
+     "description": "Self-assessments, curated career guides, and expert mentorship that turn uncertainty into a concrete, week-by-week career path."},
+    {"slug": "language-skills", "title": "Language & Skill Development",
+     "outcome": "Measurable progress", "icon": "Languages",
+     "path": "/services/visa-support", "order": 3,
+     "description": "IELTS, TOEFL, and professional skill programs with practice materials, benchmarks, and visible score improvement."},
+    {"slug": "quranic-learning", "title": "Faith-Based & Quranic Learning",
+     "outcome": "Consistent growth", "icon": "BookOpen",
+     "path": "/quranic-studies", "order": 4,
+     "description": "Structured Quranic studies with qualified instructors, flexible pacing, and a supportive global learning community."},
+    {"slug": "admission-guidance", "title": "Admission & Career Guidance",
+     "outcome": "Admissions with clarity", "icon": "GraduationCap",
+     "path": "/services/admission-guidance", "order": 5,
+     "description": "Country, field, and level-specific admission strategy — scholarships, study visas, and application timelines handled end to end."},
+    {"slug": "statement-of-purpose", "title": "Statement of Purpose",
+     "outcome": "A story that gets you in", "icon": "FileText",
+     "path": "/services/statement-of-purpose", "order": 6,
+     "description": "A library of winning SOP samples plus confidential expert review that turns your draft into an admission-worthy narrative."},
+]
+
+TESTIMONIALS_SEED = [
+    {"name": "Mansoor Azam", "role": "Master's Student, University of Toronto", "order": 1,
+     "quote": "I had three rejection letters and no idea why. Learn Your Way rebuilt my application strategy from scratch — this year I opened an acceptance email instead."},
+    {"name": "Hassan Khan", "role": "Data Analyst, Career Switcher", "order": 2,
+     "quote": "The roadmap was the difference. Every week I knew exactly what to do next. Seven months later I signed my first tech offer."},
+    {"name": "Ayesha Rahman", "role": "Parent of Two Applicants", "order": 3,
+     "quote": "They treated my children's futures like their own. Clear advice, honest timelines, and no pressure — just a plan that worked."},
+]
+
+CASE_STUDIES_SEED = [
+    {"title": "From 3 rejections to a full scholarship", "category": "Graduate Admissions", "order": 1,
+     "before": "Unfocused school list, a generic SOP, and three straight rejections.",
+     "after": "Fully funded MSc in Data Science at a top-50 university.",
+     "outcome": "Full Scholarship Secured",
+     "quote": "They didn't just edit my essays — they rebuilt how I told my story."},
+    {"title": "Accountant to UX designer in 7 months", "category": "Career Transition", "order": 2,
+     "before": "Eight years in accounting, afraid of starting over from zero.",
+     "after": "Junior UX designer at a fintech, with a 40% salary jump within a year.",
+     "outcome": "Career Switched",
+     "quote": "The assessment showed me a path I didn't know existed — then we walked it step by step."},
+    {"title": "IELTS 5.5 to 7.5 — and a UK visa", "category": "Language & Visa", "order": 3,
+     "before": "Stuck at band 5.5 after two attempts and losing confidence.",
+     "after": "Band 7.5, CAS issued, and a study visa approved in three weeks.",
+     "outcome": "Visa Approved",
+     "quote": "The practice plan was exact. Nothing on test day surprised me."},
+]
+
+FAQS_SEED = [
+    {"question": "Who is Learn Your Way for?", "order": 1,
+     "answer": "Students choosing a program, parents planning for their children, and professionals considering a career change. If you feel overwhelmed by options and want a clear, expert-backed plan, this is built for you."},
+    {"question": "Is the strategy call really free?", "order": 2,
+     "answer": "Yes. The first 30-minute strategy call is completely free with no obligation. You leave with clarity on your next step whether or not we continue working together."},
+    {"question": "What happens after the call?", "order": 3,
+     "answer": "Within 24 hours you receive a written summary of your situation and recommended next steps. If you choose to continue, we build your personalized roadmap and schedule ongoing check-ins."},
+    {"question": "How personalized is the guidance?", "order": 4,
+     "answer": "Every roadmap starts with a one-on-one assessment of your background, goals, timeline, and constraints. Nothing is templated — your plan is built around your specific academic and career situation."},
+    {"question": "Do you help with scholarships and visas?", "order": 5,
+     "answer": "Yes. We prepare scholarship shortlists matched to your profile, review your statements of purpose, and guide you through study visa documentation and timelines for your target country."},
+    {"question": "How do online sessions work?", "order": 6,
+     "answer": "You book a time that suits you, receive a secure meeting link and a reminder before the session, and meet your consultant or tutor one-on-one online. Sessions can be rescheduled with notice."},
+]
+
+SITE_SEED = {
+    "id": "site",
+    "mission": "Learn Your Way Consultants provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
+    "contact": {
+        "email": "hello@learnyourwayconsultants.com",
+        "phone": "+1 (555) 010-2244",
+        "address": "Suite 204, 1200 Education Way, Toronto, ON",
+    },
+    "socials": {"linkedin": "#", "instagram": "#", "facebook": "#", "youtube": "#"},
+    "metrics": [
+        {"value": 500, "suffix": "+", "label": "Clients Guided"},
+        {"value": 98, "suffix": "%", "label": "Admission Success"},
+        {"value": 15, "suffix": "+", "label": "Destination Countries"},
+        {"value": 2.5, "prefix": "$", "suffix": "M+", "label": "Scholarships Secured", "decimals": 1},
+    ],
+}
+
+CATEGORIES_SEED = [
+    {"slug": "quranic-studies", "name": "Quranic Studies", "group": "Programs", "order": 1,
+     "sub_features": ["Course enrollment", "Materials & lecture schedules", "Discussion forums", "Research publications"]},
+    {"slug": "career-planning", "name": "Career Planning", "group": "Services", "order": 2,
+     "sub_features": ["Self-assessment tests", "Career guides & resources", "Automated recommendations"]},
+    {"slug": "educational-consultation", "name": "Educational Consultation", "group": "Services", "order": 3,
+     "sub_features": ["Personal expert chat", "24-hour answers", "Searchable history", "Notifications"]},
+    {"slug": "admission-guidance", "name": "Admission & Career Guidance", "group": "Services", "order": 4,
+     "sub_features": ["Country admissions", "Scholarships", "Study visas", "Expert Q&A"]},
+    {"slug": "visa-support", "name": "Language & Visa Support", "group": "Services", "order": 5,
+     "sub_features": ["IELTS & TOEFL prep", "Citizenship guidance", "Visa application support", "Practice materials"]},
+    {"slug": "statement-of-purpose", "name": "Statement of Purpose", "group": "Services", "order": 6,
+     "sub_features": ["Sample SOP library", "Writing guidelines", "Expert review", "Confidential feedback"]},
+    {"slug": "online-tutoring", "name": "Online Tutoring", "group": "Services", "order": 7,
+     "sub_features": ["Tutor booking", "Calendar view", "Secure meeting links", "Session ratings"]},
+    {"slug": "blogs", "name": "Blogs", "group": "Resources", "order": 8,
+     "sub_features": ["Articles & guides", "Search & filters", "Likes & downloads", "Recommendations"]},
+    {"slug": "resource-hub", "name": "Resource Hub", "group": "Resources", "order": 9,
+     "sub_features": ["Book library", "Categories & tags", "Previews", "Downloads"]},
+    {"slug": "research-papers", "name": "Research Papers", "group": "Resources", "order": 10,
+     "sub_features": ["Paper library", "Metadata & abstracts", "Previews", "Downloads"]},
+    {"slug": "training", "name": "Training", "group": "Programs", "order": 11,
+     "sub_features": ["Scheduled sessions", "Materials & recordings", "Certificates", "Notifications"]},
+    {"slug": "interview-prep", "name": "Interview Preparation", "group": "Programs", "order": 12,
+     "sub_features": ["AI mock interviews", "Question library", "1-on-1 coaching", "Tutorials & articles"]},
+]
+
+
+async def seed_admin():
+    admin_email = os.environ.get("ADMIN_EMAIL", "admin@example.com").lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD", "admin123")
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()), "first_name": "Admin", "last_name": "LYW",
+            "name": "Admin", "email": admin_email, "phone": "00000000000",
+            "password_hash": hash_password(admin_password), "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        logger.info(f"Seeded admin user: {admin_email}")
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one({"email": admin_email},
+                                  {"$set": {"password_hash": hash_password(admin_password)}})
+
+
+async def seed_collection(name: str, docs: list):
+    if await db[name].count_documents({}) == 0:
+        for d in docs:
+            d.setdefault("id", str(uuid.uuid4()))
+        await db[name].insert_many(docs)
+        logger.info(f"Seeded {name} ({len(docs)} docs)")
+
+
+@app.on_event("startup")
+async def startup():
+    await db.users.create_index("email", unique=True)
+    await db.login_attempts.create_index("identifier")
+    await db.leads.create_index("created_at")
+    await db.analytics_events.create_index("created_at")
+    await seed_admin()
+    await seed_collection("services", SERVICES_SEED)
+    await seed_collection("testimonials", TESTIMONIALS_SEED)
+    await seed_collection("faqs", FAQS_SEED)
+    await seed_collection("case_studies", CASE_STUDIES_SEED)
+    await seed_collection("categories", CATEGORIES_SEED)
+    await seed_collection("site_content", [SITE_SEED])
+
+
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[FRONTEND_URL, "http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()

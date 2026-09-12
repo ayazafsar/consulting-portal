@@ -1,0 +1,118 @@
+{
+  "project_title": "Learn Your Way Consultants - High-Conversion Modern SaaS Platform",
+  "app_type": "hybrid_fullstack",
+  "theme": {
+    "mode": "light_and_dark_supported",
+    "primary_archetype": "ORGANIC_AND_LUXURY_PRECISION",
+    "palette": {
+      "forest_green_deep": "#0A291E",
+      "forest_green_primary": "#134E3A",
+      "forest_green_light": "#1C6B51",
+      "gold_accent": "#D4AF37",
+      "gold_hover": "#B89628",
+      "gold_light_glow": "rgba(212, 175, 55, 0.15)",
+      "bone_white_bg": "#FAF9F5",
+      "card_light_bg": "#FFFFFF",
+      "dark_surface": "#081C15",
+      "dark_card": "#0F2B22",
+      "text_dark": "#0F1A15",
+      "text_muted": "#52635A",
+      "border_light": "rgba(19, 78, 58, 0.12)",
+      "border_gold": "rgba(212, 175, 55, 0.3)"
+    }
+  },
+  "typography": {
+    "heading_font": "Plus Jakarta Sans, sans-serif",
+    "body_font": "Outfit, sans-serif",
+    "accent_editorial_font": "Playfair Display, serif",
+    "mono_font": "JetBrains Mono, monospace",
+    "hierarchy": {
+      "h1_hero": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]",
+      "h2_section": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0A291E] dark:text-emerald-50",
+      "h3_card": "text-xl sm:text-2xl font-semibold text-[#0A291E] dark:text-emerald-100",
+      "subtitle": "text-lg sm:text-xl font-medium text-emerald-800/80 dark:text-emerald-200/80 leading-relaxed",
+      "body": "text-base text-slate-700 dark:text-slate-300 leading-relaxed",
+      "caption": "text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37]"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-white/80 dark:bg-[#081C15]/80 border border-emerald-900/10 dark:border-emerald-500/20 shadow-lg",
+    "gold_glow": "shadow-[0_0_25px_rgba(212,175,55,0.25)]",
+    "green_card_hover": "hover:-translate-y-1 hover:shadow-xl hover:border-[#D4AF37]/50 transition-all duration-300",
+    "hero_mask_reveal": "staggered line-by-line kinetic reveal animation with framer-motion",
+    "editorial_marquee": "slow moving ribbon for partner universities and client milestones using react-fast-marquee"
+  },
+  "motion_and_effects": {
+    "smooth_scroll": "Lenis smooth scrolling active globally",
+    "framer_motion_reveals": "Scroll-triggered opacity and Y-axis slide-up for all 11 landing sections",
+    "3d_hero_element": "Interactive R3F floating emerald/gold geometric LYW chevron or subtle canvas particle constellation"
+  },
+  "layout_architecture": {
+    "navigation": {
+      "type": "Sticky Glassmorphism Header with Mega-Dropdown",
+      "main_links": [
+        "Home",
+        "Services (Dropdown: Career Planning, Educational Consultation, Admission & Career Guidance, Language & Visa Support, Statement of Purpose, Online Tutoring)",
+        "Quranic Studies",
+        "Blogs",
+        "Resource Hub",
+        "Research Papers",
+        "Training",
+        "Interview Prep"
+      ],
+      "ctas": ["Login / Portal", "Book Strategy Call"]
+    },
+    "landing_page_sections": [
+      { "id": 1, "name": "Hero Section", "key_elements": "Kinetic headline 'Personalized Education & Career Guidance That Gets You Real Results', subhead, dual CTAs ('Book a Free Strategy Call' opening multi-step modal + 'Explore Services'), 3D/Canvas geometric chevron element, live stats pill." },
+      { "id": 2, "name": "Trust & Social Proof", "key_elements": "Metrics banner (500+ Clients Guided, 98% Visa & Admission Success Rate, 15+ Target Countries, $2.5M+ Scholarships Secured) + dynamic client logos ribbon." },
+      { "id": 3, "name": "Problem Awareness", "key_elements": "'Confused About Your Education or Career Path?' interactive decision flow & comparison card showing Common Pitfalls vs LYW Outcome Framework." },
+      { "id": 4, "name": "Services & Outcomes", "key_elements": "Dynamic filterable grid of 6 core service cards with rich details, outcome tags, and quick-action trigger." },
+      { "id": 5, "name": "How It Works Timeline", "key_elements": "4-step interactive process timeline (1. Discovery Call -> 2. Customized Strategy -> 3. Execution & Mentorship -> 4. Goal Realization)." },
+      { "id": 6, "name": "Why Choose Us", "key_elements": "4 Bento-box feature cards highlighting personal 1-on-1 focus, global network, Islamic Quranic values integration, and proven track record." },
+      { "id": 7, "name": "Success Stories & Case Studies", "key_elements": "Before/After client transformation cards with degree/job outcome, quote, and filterable categories." },
+      { "id": 8, "name": "Interactive Lead Capture", "key_elements": "Multi-step inline lead intake widget ('Get Clarity in Your Next Step') with progress bar and instant strategy report preview." },
+      { "id": 9, "name": "FAQ Accordion", "key_elements": "Categorized interactive accordion with instant search/filter." },
+      { "id": 10, "name": "Final High-Impact CTA", "key_elements": "Deep forest green section with golden glowing CTA 'Stop Guessing. Start Moving Forward.' and calendar slot counter." },
+      { "id": 11, "name": "Comprehensive Footer", "key_elements": "Brand manifesto, navigation column links for all 10+ categories, contact info, office locations, newsletter signup, and copyright." }
+    ],
+    "modal_intake_form": {
+      "steps": [
+        "Step 1: Primary Goal (Higher Education Abroad, Career Transition, Visa & Admission, Quranic Studies, Job Interview Prep)",
+        "Step 2: Current Status & Background (High School, Undergraduate, Working Professional)",
+        "Step 3: Target Timeline & Country Preference",
+        "Step 4: Contact Info (Full Name, Email, WhatsApp Phone, Preferred Call Time)"
+      ]
+    },
+    "placeholder_category_pages": {
+      "routes": [
+        "/quranic-studies",
+        "/services/career-planning",
+        "/services/educational-consultation",
+        "/services/admission-guidance",
+        "/services/visa-support",
+        "/services/statement-of-purpose",
+        "/services/online-tutoring",
+        "/blogs",
+        "/resource-hub",
+        "/research-papers",
+        "/training",
+        "/interview-prep"
+      ],
+      "structure": "Branded header, Breadcrumb navigation, High-impact 'Coming Soon / Dedicated Hub' section with category preview summary, notification email subscribe box, and direct button to 'Book Strategy Call' for that topic."
+    }
+  },
+  "image_urls": {
+    "hero_consulting": "https://images.unsplash.com/photo-1573496267526-08a69e46a409?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
+    "advising_session": "https://images.unsplash.com/photo-1752650732081-8f61e81813ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHw0fHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
+    "graduate_success": "https://images.unsplash.com/photo-1784573333051-17a4006f741d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwyfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
+    "graduate_smiling": "https://images.unsplash.com/photo-1756973229712-af48b150e911?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
+    "mentorship_one_on_one": "https://images.unsplash.com/photo-1507537362848-9c7e70b7b5c1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Ensure Lenis smooth scroll and Framer Motion are wired properly in index.js and App.js.",
+    "Implement full MongoDB backed API for leads, testimonials, services, FAQs, and auth.",
+    "All key interactive elements must have clear data-testid attributes (e.g. data-testid='book-strategy-call-btn', data-testid='intake-modal-step-1-submit', data-testid='nav-services-dropdown').",
+    "Ensure dark mode toggle works smoothly with Tailwind 'dark' class on documentElement.",
+    "Do not use transparent background on header or dropdown overlays."
+  ]
+}
