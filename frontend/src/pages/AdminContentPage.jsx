@@ -67,6 +67,41 @@ const COLLECTIONS = {
     title: (d) => d.title,
     sub: (d) => d.category,
   },
+  tutors: {
+    label: "Tutors", singular: "Tutor",
+    description: "Tutor profiles shown on the Online Tutoring page.",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "subject", label: "Subject", type: "text", required: true },
+      { key: "bio", label: "Bio", type: "textarea" },
+      { key: "tags", label: "Tags", type: "list", hint: "One per line" },
+      { key: "rate", label: "Rate ($ / session)", type: "number" },
+      { key: "rating", label: "Rating (0–5)", type: "number" },
+      { key: "sessions_held", label: "Sessions held", type: "number" },
+      { key: "order", label: "Display order", type: "number" },
+    ],
+    title: (d) => d.name,
+    sub: (d) => `${d.subject} · $${d.rate}/session`,
+  },
+  courses: {
+    label: "Courses", singular: "Course",
+    description: "The Quranic Studies course catalog.",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "category", label: "Category", type: "select", options: ["Tajweed", "Hifz", "Tafsir", "Arabic"] },
+      { key: "level", label: "Level", type: "select", options: ["Beginner", "Intermediate", "Advanced"] },
+      { key: "instructor", label: "Instructor", type: "text" },
+      { key: "duration", label: "Duration", type: "text", placeholder: "e.g. 8 weeks" },
+      { key: "lessons", label: "Lessons", type: "number" },
+      { key: "price", label: "Price ($ · 0 = Free)", type: "number" },
+      { key: "description", label: "Description", type: "textarea", required: true },
+      { key: "outcomes", label: "Outcomes", type: "list", hint: "One per line" },
+      { key: "curriculum", label: "Curriculum modules", type: "list", hint: "One per line" },
+      { key: "order", label: "Display order", type: "number" },
+    ],
+    title: (d) => d.title,
+    sub: (d) => `${d.category} · ${d.level}`,
+  },
 };
 
 function FieldInput({ field, value, onChange }) {
@@ -74,6 +109,24 @@ function FieldInput({ field, value, onChange }) {
   if (field.type === "textarea") {
     return <textarea data-testid={testId} rows={4} className={textareaClass} value={value ?? ""}
       placeholder={field.placeholder || ""} onChange={(e) => onChange(e.target.value)} />;
+  }
+  if (field.type === "list") {
+    return (
+      <textarea data-testid={testId} rows={5} className={textareaClass}
+        value={Array.isArray(value) ? value.join("\n") : value ?? ""}
+        placeholder={field.placeholder || "One item per line"}
+        onChange={(e) => onChange(e.target.value)} />
+    );
+  }
+  if (field.type === "select") {
+    return (
+      <select data-testid={testId} value={value ?? field.options[0]} onChange={(e) => onChange(e.target.value)}
+        className={inputClass}>
+        {field.options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    );
   }
   if (field.type === "icon") {
     const Icon = ICON_MAP[value] || ICON_MAP.Compass;
@@ -91,7 +144,8 @@ function FieldInput({ field, value, onChange }) {
       </div>
     );
   }
-  return <input data-testid={testId} type={field.type === "number" ? "number" : "text"} className={inputClass}
+  return <input data-testid={testId} type={field.type === "number" ? "number" : "text"}
+    step={field.type === "number" ? "any" : undefined} className={inputClass}
     value={value ?? ""} placeholder={field.placeholder || ""} onChange={(e) => onChange(e.target.value)} />;
 }
 
@@ -117,12 +171,14 @@ function CollectionEditor({ name }) {
   }, [load]);
 
   const openNew = () => {
+    const nextOrder = docs?.length ? Math.max(...docs.map((d) => d.order || 0)) + 1 : 1;
     const draft = {};
     config.fields.forEach((f) => {
-      draft[f.key] =
-        f.type === "number"
-          ? (docs?.length ? Math.max(...docs.map((d) => d.order || 0)) + 1 : 1)
-          : f.type === "icon" ? "Compass" : "";
+      if (f.key === "order") draft[f.key] = nextOrder;
+      else if (f.type === "number") draft[f.key] = 0;
+      else if (f.type === "icon") draft[f.key] = "Compass";
+      else if (f.type === "select") draft[f.key] = f.options[0];
+      else draft[f.key] = "";
     });
     setEditing({ isNew: true, draft });
   };
@@ -139,8 +195,12 @@ function CollectionEditor({ name }) {
     try {
       const payload = {};
       config.fields.forEach((f) => {
-        payload[f.key] =
-          f.type === "number" ? Number(editing.draft[f.key]) || 0 : String(editing.draft[f.key] ?? "");
+        const v = editing.draft[f.key];
+        if (f.type === "number") payload[f.key] = Number(v) || 0;
+        else if (f.type === "list") {
+          const arr = Array.isArray(v) ? v : String(v ?? "").split("\n");
+          payload[f.key] = arr.map((s) => String(s).trim()).filter(Boolean);
+        } else payload[f.key] = String(v ?? "");
       });
       if (editing.isNew) await api.post(`/content/${name}`, payload);
       else await api.put(`/content/${name}/${editing.id}`, payload);

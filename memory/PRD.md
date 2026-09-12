@@ -79,12 +79,21 @@ kinetic masked hero, editorial marquee, parallax).
 - Note: confirmation emails to fake domains (e.g. @example.com test accounts) are rejected by the email
   proxy with 422 — expected; real recipient addresses deliver fine (verified with resend.dev test address)
 
+## Implemented (2026-09-12, iteration 5)
+- Tutor & Course Manager: Tutors and Courses added to the admin Content Editor (add/edit/delete, list-type
+  fields for tags/outcomes/curriculum, select fields for category/level, decimal rates) — edits go live on
+  the tutoring and catalog pages instantly; backend write map extended (tutors, courses → quranic_courses)
+  with validation (rating 0–5, non-negative prices)
+- Session Reminders: background scheduler (checks every 30 min) emails learners the day before an upcoming
+  session with tutor/time/topic details; reminder_sent flag prevents duplicates; verified live
+  (reminder delivered for a tomorrow-dated test booking)
+- Fix: admin list reads for tutors/courses 404'd (public GET map missing the two collections) — added
+
 ## Backlog / Remaining
 - P0: (none blocking — core admin CRM + CMS live; 2 of 12 category hubs fully built)
 - P1: Fill real contact details + socials (owner must supply — editable now via Admin → Content Editor →
       Site & Footer); calendar booking stays manual per owner decision (revisit when they pick Calendly/Cal.com)
-- P1: Admin managers for tutors & courses (currently seed-data); user dashboard (profile management);
-      Google sign-in
+- P1: User dashboard (profile management); Google sign-in
 - P2: Payments for paid sessions/courses, real video-link generation (Zoom/Teams), session reminders,
       remaining category hubs (blogs, resource hub, research papers, training, interview prep, etc.)
 - P2: Analytics dashboard for admin (events are already being collected)

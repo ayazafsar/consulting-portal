@@ -468,6 +468,8 @@ _CONTENT_COLLECTIONS = {
     "testimonials": "testimonials",
     "faqs": "faqs",
     "case-studies": "case_studies",
+    "tutors": "tutors",
+    "courses": "quranic_courses",
 }
 
 
@@ -520,11 +522,38 @@ class SiteContentInput(BaseModel):
     metrics: list = []
 
 
+class TutorInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    subject: str = Field(min_length=1, max_length=160)
+    bio: str = Field(default="", max_length=500)
+    tags: list = []
+    rate: float = Field(default=0, ge=0)
+    rating: float = Field(default=5.0, ge=0, le=5)
+    sessions_held: int = Field(default=0, ge=0)
+    order: int = 0
+
+
+class CourseInput(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    level: str = Field(default="Beginner", max_length=40)
+    category: str = Field(default="Tajweed", max_length=40)
+    instructor: str = Field(default="", max_length=120)
+    duration: str = Field(default="", max_length=60)
+    lessons: int = Field(default=0, ge=0)
+    price: float = Field(default=0, ge=0)
+    description: str = Field(min_length=1, max_length=1000)
+    outcomes: list = []
+    curriculum: list = []
+    order: int = 0
+
+
 _CONTENT_WRITE = {
     "services": ("services", ServiceInput),
     "testimonials": ("testimonials", TestimonialInput),
     "faqs": ("faqs", FaqInput),
     "case-studies": ("case_studies", CaseStudyInput),
+    "tutors": ("tutors", TutorInput),
+    "courses": ("quranic_courses", CourseInput),
 }
 
 
@@ -949,6 +978,67 @@ async def my_enrollments(user: dict = Depends(get_current_user)):
     return await db.enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
 
 
+# ---------------- Session reminders ----------------
+
+def session_reminder_html(session: dict) -> str:
+    name = escape(session["name"])
+    tutor = escape(session["tutor_name"])
+    try:
+        when = datetime.strptime(f"{session['date']} {session['time']}", "%Y-%m-%d %H:%M").strftime("%A, %B %d, %Y at %H:%M")
+    except Exception:
+        when = f"{session['date']} {session['time']}"
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#FAF9F5;padding:32px 0;"><tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
+        'style="background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">'
+        '<tr><td style="background:#0A291E;padding:28px 32px;">'
+        f'<p style="margin:0;color:#D4AF37;font-size:12px;letter-spacing:3px;text-transform:uppercase;">{escape(EMAIL_FROM_NAME)}</p>'
+        f'<h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;">Your session is tomorrow, {name}</h1>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 32px;color:#0F1A15;font-size:15px;line-height:1.6;">'
+        f'<p><strong>Tutor:</strong> {tutor}</p>'
+        f'<p><strong>When:</strong> {escape(when)} (GMT)</p>'
+        + (f'<p><strong>Topic:</strong> {escape(session["topic"])}</p>' if session.get("topic") else "")
+        + '<p>Your secure meeting link will be emailed to you before the session begins. '
+        'Need to change plans? You can cancel from My Sessions on the Online Tutoring page.</p>'
+        f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/services/online-tutoring" '
+        'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">View my sessions</a></p>'
+        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        'We never ask for your password or payment details by email.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+async def _send_reminder_email(session: dict):
+    try:
+        await send_email(
+            to=session["email"],
+            subject=f"Reminder: your session with {session['tutor_name']} is tomorrow",
+            html=session_reminder_html(session),
+        )
+        await db.tutoring_sessions.update_one({"id": session["id"]}, {"$set": {"reminder_sent": True}})
+        logger.info(f"Reminder sent for session {session['id']}")
+    except Exception as e:
+        logger.error(f"Reminder email failed for session {session.get('id')}: {e}")
+
+
+async def _reminder_loop():
+    await asyncio.sleep(15)
+    while True:
+        try:
+            tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+            due = await db.tutoring_sessions.find(
+                {"date": tomorrow, "status": "upcoming", "reminder_sent": {"$ne": True}},
+                {"_id": 0},
+            ).to_list(200)
+            for session in due:
+                await _send_reminder_email(session)
+        except Exception as e:
+            logger.error(f"Reminder loop error: {e}")
+        await asyncio.sleep(1800)
+
+
 # ---------------- Health ----------------
 
 @api_router.get("/")
@@ -1117,6 +1207,7 @@ async def startup():
     await seed_collection("site_content", [SITE_SEED])
     await seed_collection("tutors", TUTORS_SEED)
     await seed_collection("quranic_courses", COURSES_SEED)
+    asyncio.create_task(_reminder_loop())
 
 
 app.include_router(api_router)
