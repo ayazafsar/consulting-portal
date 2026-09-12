@@ -34,3 +34,12 @@ export function scrollToId(id) {
     el.scrollIntoView({ behavior: "smooth" });
   }
 }
+
+export function getFingerprint() {
+  let fp = localStorage.getItem("lyw_fp");
+  if (!fp) {
+    fp = crypto.randomUUID();
+    localStorage.setItem("lyw_fp", fp);
+  }
+  return fp;
+}

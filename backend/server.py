@@ -978,6 +978,254 @@ async def my_enrollments(user: dict = Depends(get_current_user)):
     return await db.enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
 
 
+# ---------------- Blogs ----------------
+
+BLOGS_SEED = [
+    {"title": "How to Choose a University That's Actually Right for You", "slug": "choose-right-university",
+     "category": "Admissions", "tags": ["admissions", "universities", "study abroad"], "order": 1,
+     "author": "Learn Your Way Team", "status": "published",
+     "image_url": "https://images.unsplash.com/photo-1573496267526-08a69e46a409?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
+     "excerpt": "Rankings are easy to compare, but they won't tell you whether a program fits your goals, budget, and learning style. Here's what to look at instead.",
+     "content": "Most students begin with league tables, and that's understandable — rankings are easy to compare. But they measure research output and reputation, not whether a specific program fits your goals, budget, and learning style.\n\nStart instead with the curriculum. Read the actual module list for your program and ask: do these courses build the skills my target job requires? A lower-ranked university with the right modules and industry placements will serve you better than a famous name with a generic syllabus.\n\nNext, pressure-test the finances. Tuition is only part of the picture — rent, transport, visa rules on part-time work, and scholarship renewability all change the real cost. Build a three-year budget, not a one-year estimate.\n\nFinally, talk to people who are living it. Current students and recent graduates will tell you what the brochure won't: teaching quality, supervisor availability, and how international students are actually supported.\n\nWe run this exact exercise with every student we advise. Bring us your shortlist, and we'll stress-test it together in a free strategy call."},
+    {"title": "The Six-Month Career Switch Playbook", "slug": "six-month-career-switch-playbook",
+     "category": "Careers", "tags": ["career change", "upskilling", "planning"], "order": 2,
+     "author": "Sarah Chen", "status": "published",
+     "image_url": "https://images.unsplash.com/photo-1507537362848-9c7e70b7b5c1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
+     "excerpt": "Career changes fail when they're vague. This is the month-by-month structure we use with clients who switch fields without starting over.",
+     "content": "Career changes rarely fail from lack of effort. They fail because the plan is vague. 'Learn to code' is not a plan; 'ship three portfolio projects by March and apply to fifteen roles a week' is.\n\nMonth one is for proof of fit. Shadow someone, take a short course, do a small real project. You're testing whether you enjoy the daily work, not the idea of the job.\n\nMonths two and three are for structured skill-building. Pick one recognized curriculum and finish it. Collect evidence — projects, certifications, references — not just knowledge.\n\nMonth four is translation. Rewrite your CV so your past experience reads as an asset in the new field. Most switchers undersell transferable skills; this is where a coach earns their fee.\n\nMonths five and six are execution: targeted applications, interview reps, and weekly reviews of what's landing. Expect rejections; measure response rate, not emotions.\n\nOur clients follow this playbook with a mentor reviewing each month. If you're considering a switch, the first call is free."},
+    {"title": "IELTS Band 7: What Examiners Actually Look For", "slug": "ielts-band-7-what-examiners-look-for",
+     "category": "Language Tests", "tags": ["IELTS", "English", "test prep"], "order": 3,
+     "author": "Bilal Ahmed", "status": "published",
+     "image_url": "https://images.unsplash.com/photo-1784573333051-17a4006f741d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwyfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
+     "excerpt": "Most candidates prepare by practicing more English. Band 7 candidates prepare by practicing the marking criteria. There's a difference.",
+     "content": "After coaching hundreds of IELTS candidates, I can tell you the biggest mistake: preparing by 'improving your English' instead of preparing for the criteria. Examiners score four specific things, and each can be trained.\n\nIn Writing, Task Response matters more than vocabulary. Examiners want a clear position, developed ideas, and a direct answer to the actual question. Memorable phrases you shoehorned in will cost you, not save you.\n\nIn Speaking, fluency beats perfection. Band 7 speakers self-correct naturally and keep going. Band 6 speakers pause hunting for the perfect word. Practice speaking for two minutes without stopping — record yourself and count the silences.\n\nFor Reading and Listening, the skill is paraphrase recognition. The test rewrites the same idea in different words. Build that reflex with past papers, not vocabulary lists.\n\nGive yourself six to eight focused weeks. One of our students moved from 5.5 to 7.5 in exactly that window — the plan, not the talent, made the difference."},
+    {"title": "Starting Hifz as an Adult: A Realistic Guide", "slug": "starting-hifz-as-an-adult",
+     "category": "Quranic Studies", "tags": ["hifz", "memorization", "Quran"], "order": 4,
+     "author": "Ustadh Omar Farooq", "status": "published",
+     "image_url": "https://images.unsplash.com/photo-1756973229712-af48b150e911?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
+     "excerpt": "You didn't miss your chance. Adults memorize successfully every year — the ones who finish share three habits, and none of them is talent.",
+     "content": "The most common thing I hear from new students is: 'I wish I had done this as a child.' The second most common, six months later, is: 'I wish I had started earlier as an adult.'\n\nAdults bring real advantages: discipline, pattern recognition, and understanding of meaning, which anchors memory. What adults usually lack is a system, so here is the one I teach.\n\nFirst, memorize less than you think you can. Three to five lines daily, done every day, beats a page on weekends. Consistency is the entire engine.\n\nSecond, separate new memorization from revision, and protect revision time first. A workable ratio is one part new to two parts review. The students who quit are almost always the ones who stopped reviewing.\n\nThird, recite to a teacher weekly. Self-correction has a ceiling; a qualified ear catches what you cannot hear in yourself.\n\nStart with Juz Amma, where verses are short and familiar from prayer. Our twelve-week course walks this exact path with accountability built in."},
+    {"title": "Scholarship Essay Mistakes We See Every Year", "slug": "scholarship-essay-mistakes",
+     "category": "Admissions", "tags": ["scholarships", "essays"], "order": 5,
+     "author": "Learn Your Way Team", "status": "draft",
+     "image_url": "https://images.unsplash.com/photo-1752650732081-8f61e81813ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHw0fHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
+     "excerpt": "Draft in progress — the patterns that sink otherwise strong applications.",
+     "content": "Every admission cycle we review hundreds of scholarship essays, and the same mistakes appear again and again. This draft collects the most frequent ones: generic openings, listing achievements instead of telling a story, ignoring the funder's actual mission, and conclusions that trail off instead of landing.\n\nFull guide coming soon."},
+]
+
+
+def _word_count(text: str) -> int:
+    return len(re.findall(r"\S+", text or ""))
+
+
+def _read_time(text: str) -> int:
+    return max(1, round(_word_count(text) / 200))
+
+
+def _slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:90] or "post"
+
+
+class BlogInput(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    slug: Optional[str] = Field(default=None, max_length=220)
+    excerpt: str = Field(default="", max_length=300)
+    content: str = Field(default="", max_length=12000)
+    category: str = Field(default="General", max_length=60)
+    tags: list = []
+    image_url: Optional[str] = Field(default=None, max_length=500)
+    author: str = Field(default="Learn Your Way Team", max_length=120)
+    status: str = Field(default="draft", max_length=20)
+
+
+class LikeInput(BaseModel):
+    fingerprint: str = Field(min_length=1, max_length=80)
+
+
+async def _unique_blog_slug(base: str, exclude_id: Optional[str] = None) -> str:
+    slug = base
+    n = 2
+    while True:
+        existing = await db.blogs.find_one({"slug": slug})
+        if not existing or (exclude_id and existing.get("id") == exclude_id):
+            return slug
+        slug = f"{base}-{n}"
+        n += 1
+
+
+@api_router.get("/blogs")
+async def list_blogs(search: str = "", category: str = ""):
+    query = {"status": "published"}
+    if category:
+        query["category"] = category
+    docs = await db.blogs.find(query, {"_id": 0, "content": 0}).sort("published_at", -1).to_list(200)
+    for d in docs:
+        d["likes"] = len(d.pop("liked_by", []))
+    if search:
+        q = search.lower()
+        docs = [d for d in docs if q in d.get("title", "").lower() or q in d.get("excerpt", "").lower()
+                or any(q in str(t).lower() for t in d.get("tags", []))]
+    categories = sorted({d["category"] for d in await db.blogs.find({"status": "published"}, {"category": 1}).to_list(100)})
+    return {"blogs": docs, "categories": categories}
+
+
+@api_router.get("/blogs/{slug}")
+async def get_blog(slug: str, fp: str = ""):
+    blog = await db.blogs.find_one({"slug": slug, "status": "published"}, {"_id": 0})
+    if not blog:
+        raise HTTPException(status_code=404, detail="Post not found")
+    liked_by = blog.pop("liked_by", [])
+    blog["liked"] = bool(fp and fp in liked_by)
+    blog["likes"] = len(liked_by)
+    related = await db.blogs.find(
+        {"status": "published", "id": {"$ne": blog["id"]}, "category": blog["category"]},
+        {"_id": 0, "content": 0},
+    ).sort("published_at", -1).to_list(3)
+    if len(related) < 3:
+        others = await db.blogs.find(
+            {"status": "published", "id": {"$ne": blog["id"]}, "category": {"$ne": blog["category"]}},
+            {"_id": 0, "content": 0},
+        ).sort("published_at", -1).to_list(3 - len(related))
+        related += others
+    for r in related:
+        r["likes"] = len(r.pop("liked_by", []))
+    return {"blog": blog, "related": related}
+
+
+@api_router.post("/blogs/{blog_id}/like")
+async def like_blog(blog_id: str, data: LikeInput):
+    blog = await db.blogs.find_one({"id": blog_id, "status": "published"})
+    if not blog:
+        raise HTTPException(status_code=404, detail="Post not found")
+    liked_by = blog.get("liked_by", [])
+    if data.fingerprint in liked_by:
+        await db.blogs.update_one({"id": blog_id}, {"$pull": {"liked_by": data.fingerprint}})
+        liked = False
+    else:
+        await db.blogs.update_one({"id": blog_id}, {"$addToSet": {"liked_by": data.fingerprint}})
+        liked = True
+    updated = await db.blogs.find_one({"id": blog_id}, {"liked_by": 1})
+    return {"liked": liked, "likes": len(updated.get("liked_by", []))}
+
+
+@api_router.get("/blogs/{blog_id}/download")
+async def download_blog(blog_id: str):
+    from fpdf import FPDF
+
+    blog = await db.blogs.find_one({"id": blog_id, "status": "published"})
+    if not blog:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    def safe(t: str) -> str:
+        return (t or "").encode("latin-1", "replace").decode("latin-1")
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_auto_page_break(auto=True, margin=20)
+    pdf.set_font("helvetica", "B", 20)
+    pdf.multi_cell(0, 10, safe(blog["title"]))
+    pdf.ln(2)
+    pdf.set_font("helvetica", "", 10)
+    pdf.set_text_color(120, 120, 120)
+    pdf.multi_cell(0, 6, safe(f"{blog.get('author', '')} | {blog.get('category', '')} | Learn Your Way Consultants"))
+    pdf.ln(6)
+    pdf.set_text_color(20, 20, 20)
+    pdf.set_font("helvetica", "", 12)
+    for para in blog.get("content", "").split("\n\n"):
+        pdf.multi_cell(0, 7, safe(para))
+        pdf.ln(3)
+    return Response(
+        content=bytes(pdf.output()),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{blog["slug"]}.pdf"'},
+    )
+
+
+def _validate_blog_payload(data: dict) -> dict:
+    try:
+        doc = BlogInput(**data).model_dump()
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=f"Invalid post: {e}")
+    if doc["status"] not in ("draft", "published"):
+        raise HTTPException(status_code=422, detail="Status must be draft or published")
+    words = _word_count(doc["content"])
+    if doc["status"] == "published" and not (150 <= words <= 500):
+        raise HTTPException(status_code=422,
+                            detail=f"Posts must be 150-500 words to publish (currently {words}). Save as draft instead.")
+    doc["word_count"] = words
+    doc["read_time"] = _read_time(doc["content"])
+    return doc
+
+
+@api_router.get("/admin/blogs")
+async def admin_list_blogs(admin: dict = Depends(require_admin)):
+    docs = await db.blogs.find({}, {"_id": 0}).sort("created_at", -1).to_list(300)
+    for d in docs:
+        d["likes"] = len(d.pop("liked_by", []))
+    return docs
+
+
+@api_router.post("/admin/blogs", status_code=201)
+async def admin_create_blog(data: dict, admin: dict = Depends(require_admin)):
+    doc = _validate_blog_payload(data)
+    doc["id"] = str(uuid.uuid4())
+    doc["slug"] = await _unique_blog_slug(_slugify(doc.get("slug") or doc["title"]))
+    doc["liked_by"] = []
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    doc["author"] = doc["author"] or "Learn Your Way Team"
+    if doc["status"] == "published":
+        doc["published_at"] = datetime.now(timezone.utc).isoformat()
+    await db.blogs.insert_one(doc)
+    doc.pop("_id", None)
+    doc.pop("liked_by", None)
+    return doc
+
+
+@api_router.put("/admin/blogs/{blog_id}")
+async def admin_update_blog(blog_id: str, data: dict, admin: dict = Depends(require_admin)):
+    existing = await db.blogs.find_one({"id": blog_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Post not found")
+    merged = {**existing, **data}
+    merged.pop("_id", None)
+    doc = _validate_blog_payload(merged)
+    if doc.get("slug") and doc["slug"] != existing.get("slug"):
+        doc["slug"] = await _unique_blog_slug(_slugify(doc["slug"]), exclude_id=blog_id)
+    else:
+        doc["slug"] = existing.get("slug")
+    doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.blogs.update_one({"id": blog_id}, {"$set": doc})
+    return await db.blogs.find_one({"id": blog_id}, {"_id": 0, "liked_by": 0})
+
+
+@api_router.post("/admin/blogs/{blog_id}/publish")
+async def admin_toggle_publish(blog_id: str, admin: dict = Depends(require_admin)):
+    blog = await db.blogs.find_one({"id": blog_id})
+    if not blog:
+        raise HTTPException(status_code=404, detail="Post not found")
+    if blog["status"] == "published":
+        await db.blogs.update_one({"id": blog_id}, {"$set": {"status": "draft"}})
+        return {"status": "draft"}
+    words = _word_count(blog.get("content", ""))
+    if not (150 <= words <= 500):
+        raise HTTPException(status_code=422,
+                            detail=f"Posts must be 150-500 words to publish (currently {words}).")
+    await db.blogs.update_one(
+        {"id": blog_id},
+        {"$set": {"status": "published", "word_count": words, "read_time": _read_time(blog.get("content", "")),
+                  "published_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    return {"status": "published"}
+
+
+@api_router.delete("/admin/blogs/{blog_id}")
+async def admin_delete_blog(blog_id: str, admin: dict = Depends(require_admin)):
+    result = await db.blogs.delete_one({"id": blog_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return {"status": "deleted"}
+
+
 # ---------------- Session reminders ----------------
 
 def session_reminder_html(session: dict) -> str:
@@ -1207,6 +1455,21 @@ async def startup():
     await seed_collection("site_content", [SITE_SEED])
     await seed_collection("tutors", TUTORS_SEED)
     await seed_collection("quranic_courses", COURSES_SEED)
+    await seed_collection("blogs", BLOGS_SEED)
+    async for blog in db.blogs.find({"word_count": {"$exists": False}}):
+        content = blog.get("content", "")
+        await db.blogs.update_one(
+            {"_id": blog["_id"]},
+            {"$set": {
+                "word_count": _word_count(content),
+                "read_time": _read_time(content),
+                "likes": blog.get("likes", 0),
+                "liked_by": blog.get("liked_by", []),
+                "published_at": blog.get("published_at") or (
+                    datetime.now(timezone.utc).isoformat() if blog.get("status") == "published" else None
+                ),
+            }},
+        )
     asyncio.create_task(_reminder_loop())
 
 

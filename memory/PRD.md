@@ -89,13 +89,25 @@ kinetic masked hero, editorial marquee, parallax).
   (reminder delivered for a tomorrow-dated test booking)
 - Fix: admin list reads for tutors/courses 404'd (public GET map missing the two collections) — added
 
+## Implemented (2026-09-12, iteration 6)
+- Blog Hub (/blogs + /blogs/:slug): public article hub with debounced search, category pills, cover-image
+  cards, read-time and like counts, article pages with editorial typography, like toggle (anonymous
+  localStorage fingerprint, server-computed counts), PDF download (fpdf2), and related posts
+- Blog Manager (/admin/blogs, third admin section): create/edit/delete posts, draft vs published states,
+  auto slugs, live word counter, 150–500-word publish rule enforced server-side (short drafts blocked
+  with a clear message), reader-accurate preview before publishing
+- 4 published seed articles (Admissions, Careers, Language Tests, Quranic Studies) + 1 draft to demo
+  the publish gate; verified: search/filter/like/download/related/preview/publish-block all working
+
 ## Backlog / Remaining
 - P0: (none blocking — core admin CRM + CMS live; 2 of 12 category hubs fully built)
 - P1: Fill real contact details + socials (owner must supply — editable now via Admin → Content Editor →
       Site & Footer); calendar booking stays manual per owner decision (revisit when they pick Calendly/Cal.com)
 - P1: User dashboard (profile management); Google sign-in
-- P2: Payments for paid sessions/courses, real video-link generation (Zoom/Teams), session reminders,
-      remaining category hubs (blogs, resource hub, research papers, training, interview prep, etc.)
+- P2: Payments for paid sessions/courses, real video-link generation (Zoom/Teams),
+      remaining category hubs (resource hub, research papers, training, interview prep, etc.)
+- P2: Blog image uploads via object storage (currently URL field); new-post email notifications
+      to notify_list subscribers
 - P2: Analytics dashboard for admin (events are already being collected)
 
 ## Next Tasks
