@@ -45,8 +45,18 @@ kinetic masked hero, editorial marquee, parallax).
 - Seed data for services (6), testimonials (3), case studies (3), FAQs (6), categories (12), site content
 - Test credentials documented in /app/memory/test_credentials.md
 
+## Implemented (2026-09-12, iteration 2)
+- Admin Leads Inbox at /admin/leads: admin-only guard (sign-in prompt for guests, access-denied for non-admins),
+  stats cards (total / new / calls scheduled / converted + conversion rate), search, status filters with counts,
+  source filter, sortable leads table, slide-over detail panel with contact shortcuts, all intake fields,
+  confirmation-email indicator, internal notes (saved to DB), and pipeline status updates
+  (new → contacted → call_scheduled → converted → not_a_fit)
+- Backend: PATCH /api/leads/{id} (admin-only; 401 anon / 403 non-admin / 400 invalid status / 404 missing)
+- Navbar: "Leads Inbox" link in the admin avatar menu
+- Fix: intake "current stage" field no longer clobbers the lead pipeline status (renamed to current_stage)
+
 ## Backlog / Remaining
-- P0: Admin panel UI to edit CMS content + view leads (API for leads list exists, admin-only)
+- P0: Admin content editor for CMS collections (services, testimonials, FAQs, case studies, site/footer)
 - P1: Fill real content per category hub; real contact details, social links, owner notification email
       (needs owner's real email address), calendar booking integration (e.g. Cal.com/Calendly)
 - P1: User dashboard (profile management per category #5), Google sign-in (category #3)

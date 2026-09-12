@@ -83,8 +83,10 @@ export function IntakeForm({ source = "unknown", idPrefix = "intake" }) {
     if (err) return setError(err);
     setSubmitting(true);
     try {
+      const { status, ...rest } = data;
       await api.post("/leads", {
-        ...data,
+        ...rest,
+        current_stage: status || null,
         phone: data.phone || null,
         area_of_interest: data.goal,
         source,

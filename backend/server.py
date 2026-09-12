@@ -268,7 +268,7 @@ class LeadCreate(BaseModel):
     phone: Optional[str] = Field(default=None, max_length=30)
     role: Optional[str] = Field(default=None, max_length=60)
     goal: str = Field(min_length=2, max_length=120)
-    status: Optional[str] = Field(default=None, max_length=60)
+    current_stage: Optional[str] = Field(default=None, max_length=60)
     timeline: Optional[str] = Field(default=None, max_length=60)
     country: Optional[str] = Field(default=None, max_length=60)
     preferred_time: Optional[str] = Field(default=None, max_length=60)
@@ -419,6 +419,29 @@ async def create_lead(data: LeadCreate, request: Request):
 @api_router.get("/leads")
 async def list_leads(admin: dict = Depends(require_admin)):
     return await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
+LEAD_STATUSES = {"new", "contacted", "call_scheduled", "converted", "not_a_fit"}
+
+
+class LeadUpdate(BaseModel):
+    status: Optional[str] = Field(default=None, max_length=30)
+    notes: Optional[str] = Field(default=None, max_length=2000)
+
+
+@api_router.patch("/leads/{lead_id}")
+async def update_lead(lead_id: str, data: LeadUpdate, admin: dict = Depends(require_admin)):
+    update = {k: v for k, v in data.model_dump().items() if v is not None}
+    if not update:
+        raise HTTPException(status_code=400, detail="Nothing to update")
+    if "status" in update and update["status"] not in LEAD_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    update["updated_at"] = datetime.now(timezone.utc).isoformat()
+    update["updated_by"] = admin["email"]
+    result = await db.leads.update_one({"id": lead_id}, {"$set": update})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Lead not found")
+    return await db.leads.find_one({"id": lead_id}, {"_id": 0})
 
 
 @api_router.post("/notify", status_code=201)
