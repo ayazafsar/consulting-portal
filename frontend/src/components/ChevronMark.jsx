@@ -20,7 +20,7 @@ export const Wordmark = ({ light = false, className = "" }) => (
         light ? "text-bone" : "text-forest-deep"
       }`}
     >
-      Learn Your Way
+      LearnYourWay
     </span>
     <span
       className={`mt-0.5 block font-mono text-[9px] uppercase tracking-[0.42em] ${
