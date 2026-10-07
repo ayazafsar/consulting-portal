@@ -10,8 +10,8 @@ const FALLBACK_SITE = {
     "Learn Your Way Consultants provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
   contact: {
     email: "hello@learnyourwayconsultants.com",
-    phone: "+1 (555) 010-2244",
-    address: "Suite 204, 1200 Education Way, Toronto, ON",
+    phone: "+92 346 5469285",
+    address: "Office 02, 1st Floor, Sahara Arcade, Sector A, Bahria Enclave, Islamabad, Pakistan",
   },
   socials: { linkedin: "#", instagram: "#", facebook: "#", youtube: "#" },
 };
