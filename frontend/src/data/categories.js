@@ -39,8 +39,6 @@ export const CATEGORIES = [
     tagline: "Admissions strategy by country, field, and level — scholarships and study visas included." },
   { slug: "visa-support", path: "/services/visa-support", name: "Language & Visa Support", group: "Services", icon: "Languages",
     tagline: "IELTS & TOEFL preparation, citizenship guidance, and end-to-end visa application support." },
-  { slug: "statement-of-purpose", path: "/services/statement-of-purpose", name: "Statement of Purpose", group: "Services", icon: "FileText",
-    tagline: "A library of winning SOP samples and confidential expert review for your draft." },
   { slug: "online-tutoring", path: "/services/online-tutoring", name: "Online Tutoring", group: "Services", icon: "Video",
     tagline: "Book one-on-one sessions with vetted tutors, with secure links and session feedback." },
   { slug: "blogs", path: "/blogs", name: "Blogs", group: "Resources", icon: "Newspaper",

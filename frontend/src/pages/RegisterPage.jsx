@@ -45,7 +45,7 @@ export default function RegisterPage() {
         phone: form.phone,
         password: form.password,
       });
-      toast.success("Account created. Welcome to Learn Your Way.");
+      toast.success("Account created. Welcome to LearnYourWay.");
       navigate("/");
     } catch (err) {
       setError(formatApiError(err));

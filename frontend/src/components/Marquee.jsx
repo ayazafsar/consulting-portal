@@ -5,10 +5,10 @@ const ITEMS = [
   "Quranic Studies",
   "IELTS & TOEFL Prep",
   "Interview Preparation",
-  "Statement of Purpose",
   "Visa Support",
   "Online Tutoring",
   "Research Library",
+  "Communication Skills",
 ];
 
 const Diamond = () => (

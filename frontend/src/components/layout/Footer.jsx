@@ -7,7 +7,7 @@ import { SERVICE_CATEGORIES, RESOURCE_CATEGORIES, PROGRAM_CATEGORIES } from "../
 
 const FALLBACK_SITE = {
   mission:
-    "Learn Your Way Consultants provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
+    "LearnYourWay provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
   contact: {
     email: "hello@learnyourwayconsultants.com",
     phone: "+92 346 5469285",
@@ -96,7 +96,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-emerald-100/10 pt-8 sm:flex-row">
-          <p className="text-xs text-emerald-100/40">© 2026 Learn Your Way Consultants. All rights reserved.</p>
+          <p className="text-xs text-emerald-100/40">© 2026 LearnYourWay. All rights reserved.</p>
           <div className="flex gap-6 text-xs text-emerald-100/40">
             <Link to="/privacy-policy" data-testid="footer-privacy-link" className="transition-colors hover:text-bone">Privacy Policy</Link>
             <Link to="/terms-of-service" data-testid="footer-terms-link" className="transition-colors hover:text-bone">Terms of Service</Link>

@@ -35,12 +35,12 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY")
-EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Learn Your Way Consultants")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "LearnYourWay")
 EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO")
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Learn Your Way Consultants API")
+app = FastAPI(title="LearnYourWay API")
 api_router = APIRouter(prefix="/api")
 
 
@@ -217,7 +217,7 @@ def lead_confirmation_html(lead: dict) -> str:
         '<p style="margin:28px 0;">'
         f'<a href="{site}" style="background:#134E3A;color:#ffffff;text-decoration:none;'
         'padding:12px 24px;border-radius:999px;font-weight:bold;">Explore our services</a></p>'
-        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        '<p style="font-size:12px;color:#52635A;">Sent by LearnYourWay. '
         'We never ask for your password or payment details by email.</p>'
         '</td></tr></table></td></tr></table>'
     )
@@ -641,23 +641,32 @@ async def track_event(event: AnalyticsEvent, request: Request):
 SLOT_HOURS = [9, 10, 11, 12, 14, 15, 16, 17]
 
 TUTORS_SEED = [
-    {"name": "Dr. Amina Yusuf", "subject": "Quranic Arabic & Tajweed", "order": 1,
-     "bio": "PhD in Quranic Studies with 12 years of teaching experience across three continents.",
-     "tags": ["Tajweed", "Quranic Arabic", "Tafsir"], "rate": 25, "rating": 4.9, "sessions_held": 320},
-    {"name": "Bilal Ahmed", "subject": "IELTS & Academic English", "order": 2,
-     "bio": "Certified IELTS trainer who has coached 400+ students to band 7.0 and above.",
-     "tags": ["IELTS", "TOEFL", "Academic Writing"], "rate": 20, "rating": 4.8, "sessions_held": 410},
-    {"name": "Sarah Chen", "subject": "Career & Interview Coaching", "order": 3,
-     "bio": "Former tech recruiter turned career strategist. Specializes in career transitions and interviews.",
-     "tags": ["Interviews", "Career Switch", "CV Review"], "rate": 30, "rating": 5.0, "sessions_held": 265},
-    {"name": "Ustadh Omar Farooq", "subject": "Quran Memorization (Hifz)", "order": 4,
-     "bio": "Ijazah-certified memorization coach with a structured retention system used worldwide.",
-     "tags": ["Hifz", "Revision Plans", "Ijazah Prep"], "rate": 22, "rating": 4.9, "sessions_held": 380},
+    {"name": "Dr Ayaz Afsar", "subject": "Comparative Study of the Bible and the Qur'an", "order": 1,
+     "bio": "Specialist in comparative religious texts with extensive research experience in Biblical and Quranic scholarship.",
+     "tags": ["Comparative Religion", "Biblical Studies", "Quranic Studies"], "rate": 30, "rating": 4.9, "sessions_held": 180},
+    {"name": "Dr Umaima Kamran", "subject": "English Language and Linguistics", "order": 2,
+     "bio": "PhD in Linguistics with a focus on applied language teaching and academic writing for international students.",
+     "tags": ["Linguistics", "Academic Writing", "Language Teaching"], "rate": 25, "rating": 4.8, "sessions_held": 240},
+    {"name": "Dr Shaheen-uz-Zaman", "subject": "IELTS and TOEFL", "order": 3,
+     "bio": "Certified IELTS and TOEFL trainer with a proven track record of helping students achieve their target band scores.",
+     "tags": ["IELTS", "TOEFL", "Test Preparation"], "rate": 22, "rating": 4.9, "sessions_held": 350},
+    {"name": "Dr Faseeha Ayaz", "subject": "Interview Prep", "order": 4,
+     "bio": "Expert in academic and professional interview coaching, helping students succeed in competitive university and scholarship interviews.",
+     "tags": ["Interview Coaching", "Scholarship Prep", "Communication"], "rate": 28, "rating": 5.0, "sessions_held": 195},
+    {"name": "Dr Awais Wassi", "subject": "English Language and Literature", "order": 5,
+     "bio": "PhD in English Literature with expertise in literary analysis, critical writing, and language development at university level.",
+     "tags": ["Literature", "Critical Writing", "English Language"], "rate": 25, "rating": 4.8, "sessions_held": 210},
+    {"name": "Fatima Khan", "subject": "IT and AI Training", "order": 6,
+     "bio": "Technology educator specializing in foundational IT skills and practical AI literacy for students and professionals.",
+     "tags": ["IT", "Artificial Intelligence", "Digital Skills"], "rate": 30, "rating": 4.9, "sessions_held": 160},
+    {"name": "Adeeba Waqar", "subject": "Communication Skills", "order": 7,
+     "bio": "Communication skills trainer focused on professional presentation, public speaking, and interpersonal effectiveness.",
+     "tags": ["Public Speaking", "Presentation Skills", "Interpersonal Skills"], "rate": 20, "rating": 4.8, "sessions_held": 190},
 ]
 
 COURSES_SEED = [
     {"title": "Foundations of Tajweed", "level": "Beginner", "category": "Tajweed", "order": 1,
-     "instructor": "Ustadh Omar Farooq", "duration": "8 weeks", "lessons": 16, "price": 0,
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "8 weeks", "lessons": 16, "price": 0,
      "description": "Master the rules of proper Quranic recitation from the ground up — articulation points, letter characteristics, and the core rules of noon sakinah — in small live cohorts.",
      "outcomes": ["Articulate every letter from its correct point of origin",
                   "Apply the rules of noon sakinah and tanween in recitation",
@@ -665,25 +674,16 @@ COURSES_SEED = [
      "curriculum": ["Makharij: points of articulation", "Sifaat: letter characteristics",
                     "Noon Sakinah & Tanween rules", "Rules of Meem Sakinah",
                     "Madd: elongation rules", "Recitation practicum & feedback"]},
-    {"title": "Quran Memorization: Juz Amma", "level": "Intermediate", "category": "Hifz", "order": 2,
-     "instructor": "Ustadh Omar Farooq", "duration": "12 weeks", "lessons": 36, "price": 49,
-     "description": "A structured memorization journey through the 30th juz with a proven retention system, weekly accountability, and one-on-one recitation checks.",
-     "outcomes": ["Memorize Juz Amma with accurate tajweed",
-                  "Build a sustainable daily memorization routine",
-                  "Pass a full recitation assessment with confidence"],
-     "curriculum": ["Building your daily Hifz routine", "An-Naba to Al-Buruj",
-                    "At-Tariq to Al-Fajr", "Al-Balad to Al-Qadr",
-                    "Al-Bayyina to An-Nas", "Grand revision & recitation assessment"]},
-    {"title": "Tafsir of the Last Ten Surahs", "level": "Intermediate", "category": "Tafsir", "order": 3,
-     "instructor": "Dr. Amina Yusuf", "duration": "6 weeks", "lessons": 12, "price": 39,
+    {"title": "Tafsir of the Last Ten Surahs", "level": "Intermediate", "category": "Tafsir", "order": 2,
+     "instructor": "Dr Ayaz Afsar", "duration": "6 weeks", "lessons": 12, "price": 39,
      "description": "Understand the meanings, context, and life lessons of the most frequently recited surahs, drawing on classical and contemporary scholarship.",
      "outcomes": ["Explain the theme and context of each of the last ten surahs",
                   "Connect classical tafsir to daily life decisions",
                   "Recite with understanding, not just sound"],
      "curriculum": ["Methodology of tafsir", "Al-Fatiha: the opening", "Al-Ikhlas to An-Nas",
                     "Revelation context (asbab an-nuzul)", "Themes of the short surahs", "Reflection & application seminar"]},
-    {"title": "Quranic Arabic for Beginners", "level": "Beginner", "category": "Arabic", "order": 4,
-     "instructor": "Dr. Amina Yusuf", "duration": "10 weeks", "lessons": 20, "price": 59,
+    {"title": "Quranic Arabic for Beginners", "level": "Beginner", "category": "Arabic", "order": 3,
+     "instructor": "Dr Umaima Kamran", "duration": "10 weeks", "lessons": 20, "price": 59,
      "description": "Learn to read and understand Quranic Arabic without any prior background — script, vocabulary, and grammar patterns drawn directly from the Quran.",
      "outcomes": ["Read Quranic script fluently without transliteration",
                   "Recognize the 300 most frequent Quranic words",
@@ -691,15 +691,41 @@ COURSES_SEED = [
      "curriculum": ["The Arabic alphabet & script", "Reading with vowels (harakat)",
                     "High-frequency Quranic vocabulary", "Nominal sentences",
                     "Verbal sentences & past tense", "Guided reading of short surahs"]},
-    {"title": "Advanced Recitation & Ijazah Preparation", "level": "Advanced", "category": "Tajweed", "order": 5,
-     "instructor": "Dr. Amina Yusuf", "duration": "16 weeks", "lessons": 32, "price": 129,
-     "description": "An intensive track for serious students aiming at ijazah certification — advanced tajweed rules, recitation chains, and mock examinations.",
-     "outcomes": ["Recite the entire mus'haf with mastery-level tajweed",
-                  "Complete mock ijazah examinations under exam conditions",
-                  "Prepare a certified recitation chain (sanad) portfolio"],
-     "curriculum": ["Advanced sifaat & opposition rules", "Waqf & ibtida: stopping rules",
-                    "Qira'at overview", "Full-juz recitation audits",
-                    "Mock ijazah examination I", "Mock ijazah examination II"]},
+    {"title": "Quranic Narrative Discourse", "level": "Intermediate", "category": "Tafsir", "order": 4,
+     "instructor": "Dr Ayaz Afsar", "duration": "8 weeks", "lessons": 16, "price": 49,
+     "description": "Examine how the Quran constructs its narratives — the stories of the prophets, repetition as emphasis, and the structural logic of Quranic storytelling.",
+     "outcomes": ["Identify narrative patterns and rhetorical structures across Quranic stories",
+                  "Analyse how repetition serves thematic and moral purposes",
+                  "Read Quranic narratives with greater depth and appreciation"],
+     "curriculum": ["What is Quranic narrative?", "The stories of the prophets", "Repetition and variation",
+                    "Dialogue and character in Quranic narratives", "Structural analysis of key passages", "Seminar: close reading"]},
+    {"title": "Quranic Stylistics", "level": "Advanced", "category": "Tafsir", "order": 5,
+     "instructor": "Dr Umaima Kamran", "duration": "10 weeks", "lessons": 20, "price": 79,
+     "description": "A literary and linguistic exploration of the Quran's rhetorical features — its imagery, rhythm, sound patterns, and devices of persuasion — for students with a foundation in Arabic.",
+     "outcomes": ["Identify and explain key rhetorical devices in Quranic Arabic",
+                  "Analyse the Quran's use of imagery, metaphor, and sound",
+                  "Situate Quranic style within the broader literary tradition of Arabic"],
+     "curriculum": ["Introduction to stylistics and the Quran", "Sound and rhythm in Quranic Arabic",
+                    "Imagery and metaphor", "Rhetorical devices: iltifat, repetition, parallelism",
+                    "Case studies from selected surahs", "Final analysis project"]},
+    {"title": "Comparative Study of the Bible and the Quran", "level": "Intermediate", "category": "Tafsir", "order": 6,
+     "instructor": "Dr Ayaz Afsar", "duration": "12 weeks", "lessons": 24, "price": 89,
+     "description": "A scholarly comparison of shared narratives, theological themes, and literary traditions in the Bible and the Quran — approached with academic rigour and mutual respect.",
+     "outcomes": ["Compare key narratives common to both texts with textual evidence",
+                  "Understand theological similarities and differences across traditions",
+                  "Apply comparative methodology to religious texts responsibly"],
+     "curriculum": ["Foundations of comparative religious textual study", "Creation narratives",
+                    "Prophetic figures: Ibrahim, Musa, Isa", "Ethical teachings and law",
+                    "Eschatology and the afterlife", "Contemporary relevance and interfaith dialogue"]},
+    {"title": "Quran in its Historical Context", "level": "Intermediate", "category": "Tafsir", "order": 7,
+     "instructor": "Dr Ayaz Afsar", "duration": "8 weeks", "lessons": 16, "price": 59,
+     "description": "Understand the Quran through the lens of 7th-century Arabia — its social, political, and religious environment — and trace how the revelation addressed its original audience.",
+     "outcomes": ["Explain the historical and social context of key revelations",
+                  "Apply knowledge of asbab al-nuzul to Quranic passages",
+                  "Situate the Quran within the religious landscape of late antiquity"],
+     "curriculum": ["Pre-Islamic Arabia: religion and society", "The life of the Prophet and the revelation",
+                    "Meccan and Medinan surahs: themes and context", "Asbab al-nuzul: occasions of revelation",
+                    "The Quran and contemporaneous religious traditions", "Historical interpretation seminar"]},
 ]
 
 
@@ -727,7 +753,7 @@ def booking_confirmation_html(session: dict) -> str:
         'You can view or cancel this session anytime under My Sessions on the Online Tutoring page.</p>'
         f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/services/online-tutoring" '
         'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">View my sessions</a></p>'
-        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        '<p style="font-size:12px;color:#52635A;">Sent by LearnYourWay. '
         'We never ask for your password or payment details by email.</p>'
         '</td></tr></table></td></tr></table>'
     )
@@ -750,7 +776,7 @@ def enrollment_confirmation_html(course: dict, name: str) -> str:
         'Course materials and schedules will appear on the course page as they are released.</p>'
         f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/quranic-studies" '
         'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">Browse more courses</a></p>'
-        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        '<p style="font-size:12px;color:#52635A;">Sent by LearnYourWay. '
         'We never ask for your password or payment details by email.</p>'
         '</td></tr></table></td></tr></table>'
     )
@@ -983,7 +1009,7 @@ async def my_enrollments(user: dict = Depends(get_current_user)):
 BLOGS_SEED = [
     {"title": "How to Choose a University That's Actually Right for You", "slug": "choose-right-university",
      "category": "Admissions", "tags": ["admissions", "universities", "study abroad"], "order": 1,
-     "author": "Learn Your Way Team", "status": "published",
+     "author": "LearnYourWay Team", "status": "published",
      "image_url": "https://images.unsplash.com/photo-1573496267526-08a69e46a409?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
      "excerpt": "Rankings are easy to compare, but they won't tell you whether a program fits your goals, budget, and learning style. Here's what to look at instead.",
      "content": "Most students begin with league tables, and that's understandable — rankings are easy to compare. But they measure research output and reputation, not whether a specific program fits your goals, budget, and learning style.\n\nStart instead with the curriculum. Read the actual module list for your program and ask: do these courses build the skills my target job requires? A lower-ranked university with the right modules and industry placements will serve you better than a famous name with a generic syllabus.\n\nNext, pressure-test the finances. Tuition is only part of the picture — rent, transport, visa rules on part-time work, and scholarship renewability all change the real cost. Build a three-year budget, not a one-year estimate.\n\nFinally, talk to people who are living it. Current students and recent graduates will tell you what the brochure won't: teaching quality, supervisor availability, and how international students are actually supported.\n\nWe run this exact exercise with every student we advise. Bring us your shortlist, and we'll stress-test it together in a free strategy call."},
@@ -1007,7 +1033,7 @@ BLOGS_SEED = [
      "content": "The most common thing I hear from new students is: 'I wish I had done this as a child.' The second most common, six months later, is: 'I wish I had started earlier as an adult.'\n\nAdults bring real advantages: discipline, pattern recognition, and understanding of meaning, which anchors memory. What adults usually lack is a system, so here is the one I teach.\n\nFirst, memorize less than you think you can. Three to five lines daily, done every day, beats a page on weekends. Consistency is the entire engine.\n\nSecond, separate new memorization from revision, and protect revision time first. A workable ratio is one part new to two parts review. The students who quit are almost always the ones who stopped reviewing.\n\nThird, recite to a teacher weekly. Self-correction has a ceiling; a qualified ear catches what you cannot hear in yourself.\n\nStart with Juz Amma, where verses are short and familiar from prayer. Our twelve-week course walks this exact path with accountability built in."},
     {"title": "Scholarship Essay Mistakes We See Every Year", "slug": "scholarship-essay-mistakes",
      "category": "Admissions", "tags": ["scholarships", "essays"], "order": 5,
-     "author": "Learn Your Way Team", "status": "draft",
+     "author": "LearnYourWay Team", "status": "draft",
      "image_url": "https://images.unsplash.com/photo-1752650732081-8f61e81813ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHw0fHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
      "excerpt": "Draft in progress — the patterns that sink otherwise strong applications.",
      "content": "Every admission cycle we review hundreds of scholarship essays, and the same mistakes appear again and again. This draft collects the most frequent ones: generic openings, listing achievements instead of telling a story, ignoring the funder's actual mission, and conclusions that trail off instead of landing.\n\nFull guide coming soon."},
@@ -1034,7 +1060,7 @@ class BlogInput(BaseModel):
     category: str = Field(default="General", max_length=60)
     tags: list = []
     image_url: Optional[str] = Field(default=None, max_length=500)
-    author: str = Field(default="Learn Your Way Team", max_length=120)
+    author: str = Field(default="LearnYourWay Team", max_length=120)
     status: str = Field(default="draft", max_length=20)
 
 
@@ -1127,7 +1153,7 @@ async def download_blog(blog_id: str):
     pdf.ln(2)
     pdf.set_font("helvetica", "", 10)
     pdf.set_text_color(120, 120, 120)
-    pdf.multi_cell(0, 6, safe(f"{blog.get('author', '')} | {blog.get('category', '')} | Learn Your Way Consultants"))
+    pdf.multi_cell(0, 6, safe(f"{blog.get('author', '')} | {blog.get('category', '')} | LearnYourWay"))
     pdf.ln(6)
     pdf.set_text_color(20, 20, 20)
     pdf.set_font("helvetica", "", 12)
@@ -1172,7 +1198,7 @@ async def admin_create_blog(data: dict, admin: dict = Depends(require_admin)):
     doc["slug"] = await _unique_blog_slug(_slugify(doc.get("slug") or doc["title"]))
     doc["liked_by"] = []
     doc["created_at"] = datetime.now(timezone.utc).isoformat()
-    doc["author"] = doc["author"] or "Learn Your Way Team"
+    doc["author"] = doc["author"] or "LearnYourWay Team"
     if doc["status"] == "published":
         doc["published_at"] = datetime.now(timezone.utc).isoformat()
     await db.blogs.insert_one(doc)
@@ -1252,7 +1278,7 @@ def session_reminder_html(session: dict) -> str:
         'Need to change plans? You can cancel from My Sessions on the Online Tutoring page.</p>'
         f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}/services/online-tutoring" '
         'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">View my sessions</a></p>'
-        '<p style="font-size:12px;color:#52635A;">Sent by Learn Your Way Consultants. '
+        '<p style="font-size:12px;color:#52635A;">Sent by LearnYourWay. '
         'We never ask for your password or payment details by email.</p>'
         '</td></tr></table></td></tr></table>'
     )
@@ -1291,7 +1317,7 @@ async def _reminder_loop():
 
 @api_router.get("/")
 async def root():
-    return {"message": "Learn Your Way Consultants API", "status": "ok"}
+    return {"message": "LearnYourWay API", "status": "ok"}
 
 
 @api_router.get("/health")
@@ -1322,15 +1348,11 @@ SERVICES_SEED = [
      "outcome": "Admissions with clarity", "icon": "GraduationCap",
      "path": "/services/admission-guidance", "order": 5,
      "description": "Country, field, and level-specific admission strategy — scholarships, study visas, and application timelines handled end to end."},
-    {"slug": "statement-of-purpose", "title": "Statement of Purpose",
-     "outcome": "A story that gets you in", "icon": "FileText",
-     "path": "/services/statement-of-purpose", "order": 6,
-     "description": "A library of winning SOP samples plus confidential expert review that turns your draft into an admission-worthy narrative."},
 ]
 
 TESTIMONIALS_SEED = [
-    {"name": "Mansoor Azam", "role": "Master's Student, University of Toronto", "order": 1,
-     "quote": "I had three rejection letters and no idea why. Learn Your Way rebuilt my application strategy from scratch — this year I opened an acceptance email instead."},
+    {"name": "Mansoor Azam", "role": "Master's student, University of Munich, Germany", "order": 1,
+     "quote": "I had three rejection letters and no idea why. LearnYourWay rebuilt my application strategy from scratch — this year I opened an acceptance email instead."},
     {"name": "Hassan Khan", "role": "Data Analyst, Career Switcher", "order": 2,
      "quote": "The roadmap was the difference. Every week I knew exactly what to do next. Seven months later I signed my first tech offer."},
     {"name": "Ayesha Rahman", "role": "Parent of Two Applicants", "order": 3,
@@ -1356,7 +1378,7 @@ CASE_STUDIES_SEED = [
 ]
 
 FAQS_SEED = [
-    {"question": "Who is Learn Your Way for?", "order": 1,
+    {"question": "Who is LearnYourWay for?", "order": 1,
      "answer": "Students choosing a program, parents planning for their children, and professionals considering a career change. If you feel overwhelmed by options and want a clear, expert-backed plan, this is built for you."},
     {"question": "Is the strategy call really free?", "order": 2,
      "answer": "Yes. The first 30-minute strategy call is completely free with no obligation. You leave with clarity on your next step whether or not we continue working together."},
@@ -1372,7 +1394,7 @@ FAQS_SEED = [
 
 SITE_SEED = {
     "id": "site",
-    "mission": "Learn Your Way Consultants provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
+    "mission": "LearnYourWay provides personalized coaching and training to help learners boost confidence, unlock potential, and achieve academic and career success.",
     "contact": {
         "email": "hello@learnyourwayconsultants.com",
         "phone": "+1 (555) 010-2244",
@@ -1398,8 +1420,6 @@ CATEGORIES_SEED = [
      "sub_features": ["Country admissions", "Scholarships", "Study visas", "Expert Q&A"]},
     {"slug": "visa-support", "name": "Language & Visa Support", "group": "Services", "order": 5,
      "sub_features": ["IELTS & TOEFL prep", "Citizenship guidance", "Visa application support", "Practice materials"]},
-    {"slug": "statement-of-purpose", "name": "Statement of Purpose", "group": "Services", "order": 6,
-     "sub_features": ["Sample SOP library", "Writing guidelines", "Expert review", "Confidential feedback"]},
     {"slug": "online-tutoring", "name": "Online Tutoring", "group": "Services", "order": 7,
      "sub_features": ["Tutor booking", "Calendar view", "Secure meeting links", "Session ratings"]},
     {"slug": "blogs", "name": "Blogs", "group": "Resources", "order": 8,

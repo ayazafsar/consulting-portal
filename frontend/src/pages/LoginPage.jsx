@@ -62,7 +62,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-gold-dark">Welcome back</p>
           <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-forest-deep">Log in</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Access your Learn Your Way account.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Access your LearnYourWay account.</p>
 
           <form onSubmit={submit} className="mt-8 space-y-4" data-testid="login-form">
             <input data-testid="login-email-input" type="email" required autoComplete="email"

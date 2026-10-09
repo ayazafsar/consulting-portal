@@ -175,7 +175,7 @@ export default function CourseDetailPage() {
                   <div>
                     <p className="font-display text-lg font-bold text-forest-deep">{course.instructor}</p>
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <GraduationCap className="h-3.5 w-3.5 text-gold-dark" /> Qualified instructor, Learn Your Way faculty
+                      <GraduationCap className="h-3.5 w-3.5 text-gold-dark" /> Qualified instructor, LearnYourWay faculty
                     </p>
                   </div>
                 </div>

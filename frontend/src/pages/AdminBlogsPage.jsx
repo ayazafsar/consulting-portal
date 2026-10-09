@@ -18,7 +18,7 @@ const wordCount = (t) => ((t || "").trim().match(/\S+/g) || []).length;
 
 const EMPTY_DRAFT = {
   title: "", slug: "", excerpt: "", content: "", category: "Admissions",
-  tags: "", image_url: "", author: "Learn Your Way Team", status: "draft",
+  tags: "", image_url: "", author: "LearnYourWay Team", status: "draft",
 };
 
 function BlogPreview({ blog }) {

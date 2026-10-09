@@ -99,6 +99,25 @@ kinetic masked hero, editorial marquee, parallax).
 - 4 published seed articles (Admissions, Careers, Language Tests, Quranic Studies) + 1 draft to demo
   the publish gate; verified: search/filter/like/download/related/preview/publish-block all working
 
+## Implemented (2026-10-09, text changes)
+- Branding: All "Learn Your Way Consultants" and "Learn Your Way" instances replaced with "LearnYourWay"
+  throughout frontend (components, pages) and backend (server.py seeds, email templates, API messages)
+- Navigation: "Statement of Purpose" removed from SERVICE_CATEGORIES (categories.js), SERVICES_SEED,
+  CATEGORIES_SEED, and its route is no longer registered (falls to 404 page)
+- Client Results section (TrustBar): Metrics/statistics grid (500+ clients, 98% success, etc.) removed;
+  only testimonials (written client comments) remain
+- Mansoor Azam testimonial role updated to "Master's student, University of Munich, Germany" in DB + seed
+- Tutors: All 4 old tutors deleted; 7 new tutors added to DB and TUTORS_SEED:
+  Dr Ayaz Afsar (Comparative Study of Bible & Quran), Dr Umaima Kamran (English Language & Linguistics),
+  Dr Shaheen-uz-Zaman (IELTS & TOEFL), Dr Faseeha Ayaz (Interview Prep),
+  Dr Awais Wassi (English Language & Literature), Fatima Khan (IT & AI Training),
+  Adeeba Waqar (Communication Skills)
+- Quranic courses: Deleted "Quran Memorization: Juz Amma" and "Advanced Recitation & Ijazah Preparation";
+  added 4 new modules: Quranic Narrative Discourse, Quranic Stylistics,
+  Comparative Study of the Bible and the Quran, Quran in its Historical Context
+- Updated instructor names on existing 3 courses in DB to match new tutor names
+- FAQ "Who is LearnYourWay for?" updated in DB
+
 ## Backlog / Remaining
 - P0: (none blocking — core admin CRM + CMS live; 2 of 12 category hubs fully built)
 - P1: Fill real contact details + socials (owner must supply — editable now via Admin → Content Editor →
