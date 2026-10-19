@@ -118,6 +118,16 @@ kinetic masked hero, editorial marquee, parallax).
 - Updated instructor names on existing 3 courses in DB to match new tutor names
 - FAQ "Who is LearnYourWay for?" updated in DB
 
+## Implemented (2026-10-19, new pages and content)
+- About page at /about with exact founder content, added to navbar between Home and Services
+- Blog: deleted "Starting Hifz as an Adult", added "How the Quran Tells a Story" by Dr Ayaz Afsar
+- Blog tutor names updated: Sarah Chen→Dr Faseeha Ayaz, Bilal Ahmed→Dr Shaheen-uz-Zaman, "Learn Your Way Team"→"LearnYourWay Team"
+- Language courses: 18 new modules (6 each for IELTS, TOEFL, English Language) at /ielts-courses, /toefl-courses, /english-language-courses
+- New course categories: Language, Linguistics, Literature, AI and Digital Turn in Literature added to filter chips
+- Removed Hifz filter from QuranicStudiesPage (no courses remain in that category)
+- Price display removed from all course cards (QuranicStudiesPage) and course detail pages (CourseDetailPage)
+- LanguageCoursePage and LanguageCourseDetailPage components created with full enrollment flow
+
 ## Backlog / Remaining
 - P0: (none blocking — core admin CRM + CMS live; 2 of 12 category hubs fully built)
 - P1: Fill real contact details + socials (owner must supply — editable now via Admin → Content Editor →

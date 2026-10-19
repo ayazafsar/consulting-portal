@@ -22,6 +22,9 @@ import CourseDetailPage from "@/pages/CourseDetailPage";
 import BlogsPage from "@/pages/BlogsPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import AdminBlogsPage from "@/pages/AdminBlogsPage";
+import AboutPage from "@/pages/AboutPage";
+import LanguageCoursePage from "@/pages/LanguageCoursePage";
+import LanguageCourseDetailPage from "@/pages/LanguageCourseDetailPage";
 import { CATEGORIES } from "@/data/categories";
 
 function ScrollToTop() {
@@ -65,13 +68,18 @@ function App() {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/admin/leads" element={<AdminLeadsPage />} />
               <Route path="/admin/content" element={<AdminContentPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/services/online-tutoring" element={<TutoringPage />} />
+              <Route path="/ielts-courses" element={<LanguageCoursePage program="ielts" />} />
+              <Route path="/toefl-courses" element={<LanguageCoursePage program="toefl" />} />
+              <Route path="/english-language-courses" element={<LanguageCoursePage program="english-language" />} />
+              <Route path="/language-course/:courseId" element={<LanguageCourseDetailPage />} />
               <Route path="/quranic-studies" element={<QuranicStudiesPage />} />
               <Route path="/quranic-studies/:courseId" element={<CourseDetailPage />} />
               <Route path="/blogs" element={<BlogsPage />} />
               <Route path="/blogs/:slug" element={<BlogPostPage />} />
               <Route path="/admin/blogs" element={<AdminBlogsPage />} />
-              {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies", "blogs"].includes(c.slug)).map((c) => (
+              {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies", "blogs", "ielts-courses", "toefl-courses", "english-language-courses"].includes(c.slug)).map((c) => (
                 <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
               ))}
               <Route path="/privacy-policy" element={<ComingSoonPage slug="privacy-policy" />} />

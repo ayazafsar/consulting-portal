@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { Reveal, Chapter } from "../components/Reveal";
 
-const CATEGORIES = ["All", "Tajweed", "Hifz", "Tafsir", "Arabic"];
+const CATEGORIES = ["All", "Tajweed", "Tafsir", "Arabic", "Literature", "Linguistics", "AI and Digital Turn in Literature"];
 const LEVELS = ["All", "Beginner", "Intermediate", "Advanced"];
 
 const levelColor = (level) =>
@@ -164,10 +164,7 @@ export default function QuranicStudiesPage() {
                     <span className="flex items-center gap-1.5"><Layers3 className="h-3.5 w-3.5 text-gold-dark" />{c.lessons} lessons</span>
                     <span className="flex items-center gap-1.5"><User2 className="h-3.5 w-3.5 text-gold-dark" />{c.instructor}</span>
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-border pt-5">
-                    <span className="font-display text-lg font-extrabold text-forest-deep">
-                      {c.price === 0 ? "Free" : `$${c.price}`}
-                    </span>
+                  <div className="mt-5 flex items-center justify-end border-t border-border pt-5">
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors group-hover:text-gold-dark">
                       View course <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>

@@ -1004,6 +1004,239 @@ async def my_enrollments(user: dict = Depends(get_current_user)):
     return await db.enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
 
 
+# ---------------- Language Courses (IELTS / TOEFL / English Language) ----------------
+
+LANGUAGE_COURSES_SEED = [
+    # ── IELTS ──
+    {"title": "IELTS Reading", "program": "ielts", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 1,
+     "description": "Master skimming, scanning, and inference skills required for IELTS Academic Reading Band 7+, with intensive practice on all question types.",
+     "outcomes": ["Identify main ideas and locate specific information rapidly using skimming and scanning",
+                  "Answer True/False/Not Given and Yes/No/Not Given questions with precision",
+                  "Complete matching, sentence completion, and summary tasks within time limits"],
+     "curriculum": ["Academic text structures and reading strategies", "Skimming and scanning for speed",
+                    "True/False/Not Given question types", "Matching headings and features",
+                    "Sentence and summary completion", "Vocabulary in context and inference",
+                    "Timed full-practice tests", "Error analysis and targeted review"]},
+    {"title": "IELTS Writing", "program": "ielts", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 2,
+     "description": "Develop Task 1 and Task 2 writing skills with targeted practice on the four marking criteria: Task Response, Coherence, Lexical Resource, and Grammar.",
+     "outcomes": ["Write accurate and well-organised Task 1 reports and diagram descriptions",
+                  "Construct a Band 7 argument-led Task 2 essay with clear coherence and cohesion",
+                  "Apply a range of grammatical structures and precise academic vocabulary"],
+     "curriculum": ["Task 1: describing graphs, charts, and processes", "Task 2: opinion, discussion, and problem-solution essays",
+                    "Coherence and cohesion: linking and paragraph flow", "Lexical resource: collocations and paraphrase",
+                    "Grammatical range and accuracy", "Timed writing under exam conditions",
+                    "Peer feedback and model answer analysis", "Final timed practice and marking feedback"]},
+    {"title": "IELTS Listening", "program": "ielts", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 3,
+     "description": "Develop academic listening skills required for IELTS Sections 1–4, with focus on paraphrase recognition, note-taking, and predicting answers.",
+     "outcomes": ["Identify and record key information across social and academic listening tasks",
+                  "Recognise paraphrased information and anticipate answers from context",
+                  "Complete all IELTS Listening question types accurately and within time"],
+     "curriculum": ["Sections 1–2: social and practical listening", "Sections 3–4: academic and lecture listening",
+                    "Note completion and form filling", "Multiple choice and map/diagram labelling",
+                    "Paraphrase recognition strategies", "Predicting and pre-reading questions",
+                    "Full timed practice tests", "Error analysis and score improvement strategies"]},
+    {"title": "IELTS Speaking", "program": "ielts", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 4,
+     "description": "Build the fluency, coherence, and grammatical range needed for IELTS Speaking Band 7+, with structured practice across all three parts of the speaking test.",
+     "outcomes": ["Extend answers naturally in Part 1 using exemplification and contrast",
+                  "Speak for two full minutes on any Part 2 cue card topic with organisation and fluency",
+                  "Sustain a well-developed abstract discussion in Part 3"],
+     "curriculum": ["Part 1: personal questions and extending answers", "Part 2: cue card preparation and delivery",
+                    "Part 3: developing abstract ideas and arguments", "Fluency techniques and self-correction",
+                    "Lexical resource: idioms and less common vocabulary", "Intonation and stress for natural delivery",
+                    "Mock speaking tests with structured feedback", "Recording, self-evaluation, and improvement plan"]},
+    {"title": "IELTS Grammar", "program": "ielts", "category": "Linguistics", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "3 weeks", "lessons": 6, "price": 0, "order": 5,
+     "description": "Consolidate the grammatical range and accuracy required for Band 7 across Writing and Speaking, targeting the structures IELTS examiners reward.",
+     "outcomes": ["Deploy complex sentence structures including conditionals, relative clauses, and passive voice accurately",
+                  "Eliminate the most frequent IELTS grammar errors in writing and speech",
+                  "Vary grammatical structures to demonstrate the range required for Band 7+"],
+     "curriculum": ["Complex and compound sentences for academic writing", "Conditional structures and hypothetical language",
+                    "Passive voice in formal academic contexts", "Noun phrases, relative clauses, and nominalization",
+                    "Tense accuracy and verb forms", "Targeted error correction and grammar drills"]},
+    {"title": "IELTS Pronunciation", "program": "ielts", "category": "Linguistics", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "3 weeks", "lessons": 6, "price": 0, "order": 6,
+     "description": "Develop clear, intelligible pronunciation that directly improves IELTS Speaking scores, with focus on word stress, connected speech, and intonation.",
+     "outcomes": ["Apply word stress rules in academic and test vocabulary",
+                  "Use connected speech features — linking, elision, and weak forms — naturally",
+                  "Vary intonation and sentence stress to signal meaning"],
+     "curriculum": ["Word stress and syllable patterns", "Sentence stress and focus words",
+                    "Connected speech: linking and elision", "Intonation for questions, lists, and contrast",
+                    "Sounds in academic vocabulary", "Recording, self-evaluation, and improvement plan"]},
+    # ── TOEFL ──
+    {"title": "TOEFL Reading", "program": "toefl", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 7,
+     "description": "Prepare for TOEFL iBT Reading with strategies for understanding academic passages, answering inference questions, and building speed under timed conditions.",
+     "outcomes": ["Identify the main idea, purpose, and rhetorical function of academic passages",
+                  "Answer inference, vocabulary-in-context, and reference questions with accuracy",
+                  "Complete TOEFL Reading tasks within strict time limits"],
+     "curriculum": ["TOEFL Reading question types and format", "Main idea and purpose questions",
+                    "Vocabulary in context and reference", "Inference and rhetorical function",
+                    "Insert-a-sentence and summary questions", "Reading speed and time management",
+                    "Timed practice tests", "Score analysis and targeted review"]},
+    {"title": "TOEFL Writing", "program": "toefl", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 8,
+     "description": "Master both TOEFL Writing tasks — Integrated and Independent — with practice on synthesising lecture and reading material and constructing evidence-based arguments.",
+     "outcomes": ["Write a coherent Integrated task that accurately synthesises lecture and reading content",
+                  "Develop a well-supported Independent essay with clear position and logical structure",
+                  "Demonstrate grammatical range and academic vocabulary across both tasks"],
+     "curriculum": ["Integrated task: reading, lecture, and synthesis", "Independent task: opinion essays and support structures",
+                    "Academic vocabulary and precise language", "Coherence, cohesion, and paragraph development",
+                    "Avoiding paraphrase and note-taking in Integrated tasks", "Grammatical accuracy under timed conditions",
+                    "Timed practice essays with scoring feedback", "Model responses and comparative analysis"]},
+    {"title": "TOEFL Listening", "program": "toefl", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 9,
+     "description": "Build academic listening skills for TOEFL iBT, with practice on university lectures, campus conversations, and the test's specific question types.",
+     "outcomes": ["Identify the main idea, purpose, and key details in lectures and campus conversations",
+                  "Answer attitude, function, and inference questions accurately",
+                  "Take effective notes during extended listening passages"],
+     "curriculum": ["TOEFL Listening format: conversations and lectures", "Main idea and gist questions",
+                    "Detail and purpose questions", "Attitude and function questions",
+                    "Inference and connecting information", "Note-taking strategies for extended lectures",
+                    "Timed practice tests", "Error review and focused improvement"]},
+    {"title": "TOEFL Speaking", "program": "toefl", "category": "Language", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 10,
+     "description": "Develop the fluency, organisation, and academic language needed for TOEFL Speaking, with focused practice across all four tasks including Integrated responses.",
+     "outcomes": ["Deliver a clear, well-organised Independent Speaking response within the time limit",
+                  "Synthesise reading and listening material effectively in Integrated tasks",
+                  "Use academic vocabulary and transitional language naturally under time pressure"],
+     "curriculum": ["Task 1: Independent speaking — opinion and preference",
+                    "Tasks 2 and 3: Campus and academic Integrated responses",
+                    "Tasks 4 and 5: Lecture and problem-solution responses",
+                    "Note-taking for Integrated speaking", "Transitional language and academic phrases",
+                    "Fluency and pace under timed conditions", "Mock speaking tests with evaluator feedback",
+                    "Response templates and delivery practice"]},
+    {"title": "TOEFL Grammar", "program": "toefl", "category": "Linguistics", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "3 weeks", "lessons": 6, "price": 0, "order": 11,
+     "description": "Develop the grammatical accuracy and range required for TOEFL Writing and Speaking, with focused practice on academic sentence structures and common error patterns.",
+     "outcomes": ["Use a variety of sentence structures accurately in written and spoken production",
+                  "Eliminate high-frequency grammar errors in TOEFL Writing",
+                  "Apply correct verb tense, agreement, and clause structures in both tasks"],
+     "curriculum": ["Sentence variety for academic writing", "Subordinate clauses and complex structures",
+                    "Passive voice and nominalization in TOEFL writing", "Verb tenses and aspect in academic English",
+                    "Agreement and reference errors", "Targeted grammar drills and correction practice"]},
+    {"title": "TOEFL Pronunciation", "program": "toefl", "category": "Linguistics", "level": "Intermediate",
+     "instructor": "Dr Shaheen-uz-Zaman", "duration": "3 weeks", "lessons": 6, "price": 0, "order": 12,
+     "description": "Improve the intelligibility and naturalness of your spoken English for TOEFL Speaking, focusing on word stress, intonation, and connected academic speech.",
+     "outcomes": ["Produce accurate stress patterns in academic and test vocabulary",
+                  "Use natural intonation to signal meaning and coherence in spoken responses",
+                  "Speak with connected speech features that improve delivery scores"],
+     "curriculum": ["Word stress in academic vocabulary", "Phrasal and sentence stress",
+                    "Rising and falling intonation patterns", "Connected speech: linking and reduction",
+                    "Clarity and pace in timed responses", "Recording, evaluation, and targeted improvement"]},
+    # ── English Language ──
+    {"title": "English Language: Reading", "program": "english-language", "category": "Language", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 13,
+     "description": "Build the reading comprehension skills needed to understand a wide range of everyday and academic texts in English, from graded readers to general non-fiction.",
+     "outcomes": ["Read and understand general English texts fluently with strong comprehension",
+                  "Identify the main idea, supporting details, and text structure in non-fiction passages",
+                  "Develop vocabulary in context and improve reading speed"],
+     "curriculum": ["Reading for meaning: main idea and gist", "Text structures: chronological, descriptive, argumentative",
+                    "Reading strategies: skimming, scanning, detailed reading", "Vocabulary in context and word building",
+                    "Inferring meaning from context", "Non-fiction and general academic reading",
+                    "Timed comprehension exercises", "Progress review and reading plan"]},
+    {"title": "English Language: Writing", "program": "english-language", "category": "Language", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 14,
+     "description": "Develop clear and accurate writing skills for everyday and professional purposes in English, including emails, paragraphs, short reports, and structured essays.",
+     "outcomes": ["Write clear, correctly punctuated sentences and well-developed paragraphs",
+                  "Compose structured short essays with an introduction, body, and conclusion",
+                  "Produce professional emails and practical written communications in English"],
+     "curriculum": ["Sentence construction and punctuation", "Paragraph structure: topic sentence, support, conclusion",
+                    "Describing, narrating, and explaining in writing", "Linking words and discourse markers",
+                    "Writing emails and professional messages", "Short essay structure and planning",
+                    "Editing and proofreading strategies", "Final written assignments with feedback"]},
+    {"title": "English Language: Listening", "program": "english-language", "category": "Language", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 15,
+     "description": "Train your ear to understand spoken English in a range of everyday and professional contexts, from conversations and announcements to talks and short lectures.",
+     "outcomes": ["Understand the main idea and key details in everyday spoken English",
+                  "Follow conversations, announcements, and short talks with confidence",
+                  "Identify vocabulary and phrases from natural speech"],
+     "curriculum": ["Listening for gist and main ideas", "Understanding conversations and dialogues",
+                    "Announcements, news, and broadcasts", "Academic and professional talks",
+                    "Dealing with fast speech and accents", "Note-taking from spoken English",
+                    "Extensive listening practice", "Progress review and listening plan"]},
+    {"title": "English Language: Speaking", "program": "english-language", "category": "Language", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 16,
+     "description": "Build confidence and fluency to communicate effectively in English across everyday and professional situations, from introductions to discussions and short presentations.",
+     "outcomes": ["Hold a natural conversation in English on familiar topics with confidence",
+                  "Express opinions, describe events, and ask for information clearly",
+                  "Deliver a short spoken presentation or talk in English"],
+     "curriculum": ["Introductions, greetings, and social English", "Asking and answering questions",
+                    "Describing people, places, and events", "Expressing opinions and agreeing or disagreeing",
+                    "Telephone and professional communication", "Short presentations and talks",
+                    "Fluency practice and role-plays", "Confidence-building and feedback sessions"]},
+    {"title": "English Language: Grammar", "program": "english-language", "category": "Linguistics", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "4 weeks", "lessons": 8, "price": 0, "order": 17,
+     "description": "Learn and practise the essential grammar of English from the ground up — tenses, articles, prepositions, and sentence structure — with clear explanations and exercises.",
+     "outcomes": ["Use present, past, and future tenses accurately in spoken and written English",
+                  "Apply articles, prepositions, and determiners correctly",
+                  "Build grammatically correct sentences with growing complexity and confidence"],
+     "curriculum": ["Present tenses: simple and continuous", "Past tenses: simple and continuous",
+                    "Future forms: will, going to, present continuous", "Articles, determiners, and quantifiers",
+                    "Prepositions of time, place, and manner", "Modal verbs: can, could, should, must",
+                    "Questions, negatives, and sentence structure", "Grammar in context: writing and speaking exercises"]},
+    {"title": "English Language: Pronunciation", "program": "english-language", "category": "Linguistics", "level": "Beginner",
+     "instructor": "Dr Umaima Kamran", "duration": "3 weeks", "lessons": 6, "price": 0, "order": 18,
+     "description": "Develop clear and natural English pronunciation from the basics — the sounds of English, word stress, and the rhythm and intonation that make speech intelligible.",
+     "outcomes": ["Produce the core vowel and consonant sounds of English accurately",
+                  "Apply word stress rules to improve intelligibility",
+                  "Use natural rhythm and intonation in everyday English speech"],
+     "curriculum": ["The sounds of English: vowels and consonants", "Minimal pairs and commonly confused sounds",
+                    "Word stress and syllable patterns", "Sentence rhythm and chunking",
+                    "Intonation patterns for statements and questions", "Practical pronunciation drills and recording work"]},
+]
+
+
+@api_router.get("/language-courses/my/enrollments")
+async def my_language_enrollments(user: dict = Depends(get_current_user)):
+    return await db.language_enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
+
+
+@api_router.get("/language-courses")
+async def list_language_courses(program: Optional[str] = None):
+    query = {"program": program} if program else {}
+    return await db.language_courses.find(query, {"_id": 0}).sort("order", 1).to_list(100)
+
+
+@api_router.get("/language-courses/{course_id}")
+async def get_language_course(course_id: str):
+    course = await db.language_courses.find_one({"id": course_id}, {"_id": 0})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return course
+
+
+@api_router.post("/language-courses/{course_id}/enroll", status_code=201)
+async def enroll_language_course(course_id: str, data: EnrollInput, request: Request):
+    course = await db.language_courses.find_one({"id": course_id})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    email = data.email.lower()
+    existing = await db.language_enrollments.find_one({"course_id": course_id, "email": email})
+    if existing:
+        raise HTTPException(status_code=409, detail="You're already enrolled in this module")
+    user = await _optional_user(request)
+    enrollment = {
+        "id": str(uuid.uuid4()),
+        "course_id": course_id,
+        "course_title": course["title"],
+        "program": course.get("program", ""),
+        "name": data.name.strip(),
+        "email": email,
+        "user_id": user["id"] if user else None,
+        "status": "active",
+        "enrolled_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.language_enrollments.insert_one(enrollment)
+    if EMAIL_KEY:
+        asyncio.create_task(_send_enrollment_email(course, enrollment["name"], email, enrollment["id"]))
+    enrollment.pop("_id", None)
+    return enrollment
+
+
 # ---------------- Blogs ----------------
 
 BLOGS_SEED = [
@@ -1015,22 +1248,23 @@ BLOGS_SEED = [
      "content": "Most students begin with league tables, and that's understandable — rankings are easy to compare. But they measure research output and reputation, not whether a specific program fits your goals, budget, and learning style.\n\nStart instead with the curriculum. Read the actual module list for your program and ask: do these courses build the skills my target job requires? A lower-ranked university with the right modules and industry placements will serve you better than a famous name with a generic syllabus.\n\nNext, pressure-test the finances. Tuition is only part of the picture — rent, transport, visa rules on part-time work, and scholarship renewability all change the real cost. Build a three-year budget, not a one-year estimate.\n\nFinally, talk to people who are living it. Current students and recent graduates will tell you what the brochure won't: teaching quality, supervisor availability, and how international students are actually supported.\n\nWe run this exact exercise with every student we advise. Bring us your shortlist, and we'll stress-test it together in a free strategy call."},
     {"title": "The Six-Month Career Switch Playbook", "slug": "six-month-career-switch-playbook",
      "category": "Careers", "tags": ["career change", "upskilling", "planning"], "order": 2,
-     "author": "Sarah Chen", "status": "published",
+     "author": "Dr Faseeha Ayaz", "status": "published",
      "image_url": "https://images.unsplash.com/photo-1507537362848-9c7e70b7b5c1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwY2FyZWVyJTIwY291bnNlbGluZyUyMGVkdWNhdGlvbiUyMGNvbnN1bHRhbnQlMjBhZHZpc29yJTIwbWVudG9yc2hpcHxlbnwwfHx8fDE3ODkyMzEzNDV8MA&ixlib=rb-4.1.0&q=85",
      "excerpt": "Career changes fail when they're vague. This is the month-by-month structure we use with clients who switch fields without starting over.",
      "content": "Career changes rarely fail from lack of effort. They fail because the plan is vague. 'Learn to code' is not a plan; 'ship three portfolio projects by March and apply to fifteen roles a week' is.\n\nMonth one is for proof of fit. Shadow someone, take a short course, do a small real project. You're testing whether you enjoy the daily work, not the idea of the job.\n\nMonths two and three are for structured skill-building. Pick one recognized curriculum and finish it. Collect evidence — projects, certifications, references — not just knowledge.\n\nMonth four is translation. Rewrite your CV so your past experience reads as an asset in the new field. Most switchers undersell transferable skills; this is where a coach earns their fee.\n\nMonths five and six are execution: targeted applications, interview reps, and weekly reviews of what's landing. Expect rejections; measure response rate, not emotions.\n\nOur clients follow this playbook with a mentor reviewing each month. If you're considering a switch, the first call is free."},
     {"title": "IELTS Band 7: What Examiners Actually Look For", "slug": "ielts-band-7-what-examiners-look-for",
      "category": "Language Tests", "tags": ["IELTS", "English", "test prep"], "order": 3,
-     "author": "Bilal Ahmed", "status": "published",
+     "author": "Dr Shaheen-uz-Zaman", "status": "published",
      "image_url": "https://images.unsplash.com/photo-1784573333051-17a4006f741d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwyfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
      "excerpt": "Most candidates prepare by practicing more English. Band 7 candidates prepare by practicing the marking criteria. There's a difference.",
      "content": "After coaching hundreds of IELTS candidates, I can tell you the biggest mistake: preparing by 'improving your English' instead of preparing for the criteria. Examiners score four specific things, and each can be trained.\n\nIn Writing, Task Response matters more than vocabulary. Examiners want a clear position, developed ideas, and a direct answer to the actual question. Memorable phrases you shoehorned in will cost you, not save you.\n\nIn Speaking, fluency beats perfection. Band 7 speakers self-correct naturally and keep going. Band 6 speakers pause hunting for the perfect word. Practice speaking for two minutes without stopping — record yourself and count the silences.\n\nFor Reading and Listening, the skill is paraphrase recognition. The test rewrites the same idea in different words. Build that reflex with past papers, not vocabulary lists.\n\nGive yourself six to eight focused weeks. One of our students moved from 5.5 to 7.5 in exactly that window — the plan, not the talent, made the difference."},
-    {"title": "Starting Hifz as an Adult: A Realistic Guide", "slug": "starting-hifz-as-an-adult",
-     "category": "Quranic Studies", "tags": ["hifz", "memorization", "Quran"], "order": 4,
-     "author": "Ustadh Omar Farooq", "status": "published",
-     "image_url": "https://images.unsplash.com/photo-1756973229712-af48b150e911?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwZ3JhZHVhdGUlMjBzdHVkZW50JTIwc3VjY2VzcyUyMGNhcmVlciUyMHBsYW5uaW5nfGVufDB8fHx8MTc4OTIzMTM0NHww&ixlib=rb-4.1.0&q=85",
-     "excerpt": "You didn't miss your chance. Adults memorize successfully every year — the ones who finish share three habits, and none of them is talent.",
-     "content": "The most common thing I hear from new students is: 'I wish I had done this as a child.' The second most common, six months later, is: 'I wish I had started earlier as an adult.'\n\nAdults bring real advantages: discipline, pattern recognition, and understanding of meaning, which anchors memory. What adults usually lack is a system, so here is the one I teach.\n\nFirst, memorize less than you think you can. Three to five lines daily, done every day, beats a page on weekends. Consistency is the entire engine.\n\nSecond, separate new memorization from revision, and protect revision time first. A workable ratio is one part new to two parts review. The students who quit are almost always the ones who stopped reviewing.\n\nThird, recite to a teacher weekly. Self-correction has a ceiling; a qualified ear catches what you cannot hear in yourself.\n\nStart with Juz Amma, where verses are short and familiar from prayer. Our twelve-week course walks this exact path with accountability built in."},
+    {"title": "How the Quran Tells a Story: An Introduction to Quranic Narrative Discourse",
+     "slug": "quranic-narrative-discourse-introduction",
+     "category": "Quranic Studies", "tags": ["Quranic studies", "narrative", "literature", "tafsir"], "order": 4,
+     "author": "Dr Ayaz Afsar", "status": "published",
+     "image_url": "https://images.unsplash.com/photo-1585036156171-384164a8c675?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+     "excerpt": "The Quran is one of the most artfully constructed narrative texts in literary history. Understanding how it tells a story transforms the way you read it.",
+     "content": "The Quran is not a novel. It does not unfold chronologically, and it does not introduce characters the way a biography would. Yet it contains some of the most powerful narratives in human literary history — and understanding how those narratives are constructed is one of the most rewarding journeys a reader can take.\n\nQuranic narrative discourse is the study of how the Quran tells a story. It examines the structural choices, rhetorical devices, and thematic patterns that shape the accounts of the prophets, the creation, the day of judgment, and the recurring moral arguments that run through the text.\n\nOne of the most distinctive features of Quranic narrative is deliberate repetition. The story of Prophet Ibrahim appears multiple times, in different surahs, with different details foregrounded each time. This is not redundancy — it is a rhetorical strategy. Each telling illuminates a different dimension of the same event: the theological argument, the personal trial, the communal warning.\n\nAnother defining feature is the use of dialogue. The Quran's narratives are remarkably dramatic. Characters speak directly to God, to kings, to their people. The exchanges are spare but charged with meaning — a few words carry the weight of an entire moral confrontation.\n\nFor the reader who approaches these texts with literary awareness, the Quran opens in new ways. The compression, the sudden shifts in scene, the recurring motifs of light and darkness, of covenant and betrayal — these are not accidental. They are part of a coherent and sophisticated narrative design.\n\nOur course in Quranic Narrative Discourse, led by Dr Ayaz Afsar, offers a structured introduction to these questions. It is open to students with no prior background in literary theory and to those who wish to deepen an existing reading practice."},
     {"title": "Scholarship Essay Mistakes We See Every Year", "slug": "scholarship-essay-mistakes",
      "category": "Admissions", "tags": ["scholarships", "essays"], "order": 5,
      "author": "LearnYourWay Team", "status": "draft",
@@ -1475,6 +1709,7 @@ async def startup():
     await seed_collection("site_content", [SITE_SEED])
     await seed_collection("tutors", TUTORS_SEED)
     await seed_collection("quranic_courses", COURSES_SEED)
+    await seed_collection("language_courses", LANGUAGE_COURSES_SEED)
     await seed_collection("blogs", BLOGS_SEED)
     async for blog in db.blogs.find({"word_count": {"$exists": False}}):
         content = blog.get("content", "")

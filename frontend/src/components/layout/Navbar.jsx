@@ -83,6 +83,9 @@ export function Navbar() {
           <NavLink to="/" end className={linkClass} data-testid="nav-link-home">
             Home
           </NavLink>
+          <NavLink to="/about" className={linkClass} data-testid="nav-link-about">
+            About
+          </NavLink>
           <NavDropdown label="Services" items={SERVICE_CATEGORIES} testId="nav-services-dropdown" />
           <NavLink to="/quranic-studies" className={linkClass} data-testid="nav-link-quranic-studies">
             Quranic Studies
@@ -164,6 +167,10 @@ export function Navbar() {
               <Link to="/" onClick={() => setMobileOpen(false)} data-testid="mobile-nav-home"
                 className="rounded-xl px-3 py-3 font-display text-base font-semibold text-forest-deep hover:bg-secondary">
                 Home
+              </Link>
+              <Link to="/about" onClick={() => setMobileOpen(false)} data-testid="mobile-nav-about"
+                className="rounded-xl px-3 py-3 font-display text-base font-semibold text-forest-deep hover:bg-secondary">
+                About
               </Link>
               {[
                 { label: "Services", items: SERVICE_CATEGORIES },
