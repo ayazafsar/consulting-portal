@@ -25,6 +25,8 @@ import AdminBlogsPage from "@/pages/AdminBlogsPage";
 import AboutPage from "@/pages/AboutPage";
 import LanguageCoursePage from "@/pages/LanguageCoursePage";
 import LanguageCourseDetailPage from "@/pages/LanguageCourseDetailPage";
+import AdminEnrollmentsPage from "@/pages/AdminEnrollmentsPage";
+import { PaymentSuccessPage, PaymentCancelPage } from "@/pages/PaymentResultPage";
 import { CATEGORIES } from "@/data/categories";
 
 function ScrollToTop() {
@@ -79,6 +81,9 @@ function App() {
               <Route path="/blogs" element={<BlogsPage />} />
               <Route path="/blogs/:slug" element={<BlogPostPage />} />
               <Route path="/admin/blogs" element={<AdminBlogsPage />} />
+              <Route path="/admin/enrollments" element={<AdminEnrollmentsPage />} />
+              <Route path="/payment/success" element={<PaymentSuccessPage />} />
+              <Route path="/payment/cancel" element={<PaymentCancelPage />} />
               {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies", "blogs", "ielts-courses", "toefl-courses", "english-language-courses"].includes(c.slug)).map((c) => (
                 <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
               ))}

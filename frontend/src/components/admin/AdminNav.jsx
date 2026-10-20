@@ -1,10 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
-import { Inbox, PenSquare, Newspaper } from "lucide-react";
+import { Inbox, PenSquare, Newspaper, GraduationCap } from "lucide-react";
 
 const ITEMS = [
   { to: "/admin/leads", label: "Leads Inbox", icon: Inbox, testId: "admin-nav-leads" },
   { to: "/admin/content", label: "Content Editor", icon: PenSquare, testId: "admin-nav-content" },
   { to: "/admin/blogs", label: "Blog Manager", icon: Newspaper, testId: "admin-nav-blogs" },
+  { to: "/admin/enrollments", label: "Enrollments", icon: GraduationCap, testId: "admin-nav-enrollments" },
 ];
 
 export function AdminNav() {

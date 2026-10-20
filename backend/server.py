@@ -977,7 +977,7 @@ async def enroll_course(course_id: str, data: EnrollInput, request: Request):
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
     email = data.email.lower()
-    existing = await db.enrollments.find_one({"course_id": course_id, "email": email})
+    existing = await db.enrollments.find_one({"course_id": course_id, "email": email, "type": {"$ne": "registration"}})
     if existing:
         raise HTTPException(status_code=409, detail="You're already enrolled in this course")
     user = await _optional_user(request)
@@ -1001,7 +1001,7 @@ async def enroll_course(course_id: str, data: EnrollInput, request: Request):
 
 @api_router.get("/quranic-courses/my/enrollments")
 async def my_enrollments(user: dict = Depends(get_current_user)):
-    return await db.enrollments.find({"email": user["email"]}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
+    return await db.enrollments.find({"email": user["email"], "type": {"$ne": "registration"}}, {"_id": 0}).sort("enrolled_at", -1).to_list(100)
 
 
 # ---------------- Language Courses (IELTS / TOEFL / English Language) ----------------
@@ -1235,6 +1235,160 @@ async def enroll_language_course(course_id: str, data: EnrollInput, request: Req
         asyncio.create_task(_send_enrollment_email(course, enrollment["name"], email, enrollment["id"]))
     enrollment.pop("_id", None)
     return enrollment
+
+
+# ---------------- Course Registration & Stripe Payments ----------------
+
+STRIPE_KEY = os.environ.get("STRIPE_SECRET_KEY") or os.environ.get("STRIPE_API_KEY")
+DEFAULT_REGISTRATION_FEE = 49.0
+
+
+class RegistrationInput(BaseModel):
+    course_id: str
+    course_type: str = Field(pattern=r"^(quranic|language)$")
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    phone: str = Field(min_length=7, max_length=20, pattern=r"^\+?[0-9 ()\-]{7,20}$")
+    start_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    origin_url: str = Field(min_length=8, max_length=300)
+
+
+def registration_confirmation_html(reg: dict) -> str:
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#FAF9F5;padding:32px 0;"><tr><td align="center">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
+        'style="background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">'
+        '<tr><td style="background:#0A291E;padding:28px 32px;">'
+        f'<p style="margin:0;color:#D4AF37;font-size:12px;letter-spacing:3px;text-transform:uppercase;">{escape(EMAIL_FROM_NAME)}</p>'
+        f'<h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;">Registration confirmed, {escape(reg["name"])}</h1>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 32px;color:#0F1A15;font-size:15px;line-height:1.6;">'
+        '<p>Thank you — your payment was received and your course registration is complete.</p>'
+        f'<p><strong>Course:</strong> {escape(reg["course_title"])}</p>'
+        f'<p><strong>Preferred start date:</strong> {escape(reg["start_date"])}</p>'
+        f'<p><strong>Phone:</strong> {escape(reg["phone"])}</p>'
+        '<p>Your instructor will contact you with orientation details and your first session schedule.</p>'
+        f'<p style="margin:28px 0;"><a href="{FRONTEND_URL}" '
+        'style="background:#134E3A;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">Visit LearnYourWay</a></p>'
+        '<p style="font-size:12px;color:#52635A;">Sent by LearnYourWay. '
+        'We never ask for your password or payment details by email.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+async def _send_registration_email(reg: dict):
+    try:
+        await send_email(to=reg["email"], subject=f"Registration confirmed — {reg['course_title']}",
+                         html=registration_confirmation_html(reg))
+        await db.enrollments.update_one({"id": reg["id"]}, {"$set": {"confirmation_email_sent": True}})
+    except Exception as e:
+        logger.error(f"Registration email failed for {reg.get('id')}: {e}")
+
+
+async def _mark_registration_paid(session_id: str):
+    now = datetime.now(timezone.utc).isoformat()
+    tx = await db.payment_transactions.find_one_and_update(
+        {"session_id": session_id, "payment_status": {"$ne": "paid"}},
+        {"$set": {"status": "completed", "payment_status": "paid", "updated_at": now}},
+    )
+    if not tx:
+        return
+    await db.enrollments.update_one({"id": tx["enrollment_id"]},
+                                    {"$set": {"payment_status": "paid", "paid_at": now}})
+    reg = await db.enrollments.find_one({"id": tx["enrollment_id"]}, {"_id": 0})
+    if reg and EMAIL_KEY:
+        asyncio.create_task(_send_registration_email(reg))
+
+
+def _stripe(request: Request):
+    from emergentintegrations.payments.stripe.checkout import StripeCheckout
+    return StripeCheckout(api_key=STRIPE_KEY, webhook_url=f"{str(request.base_url)}api/webhook/stripe")
+
+
+@api_router.post("/registrations/checkout", status_code=201)
+async def create_registration_checkout(data: RegistrationInput, request: Request):
+    from emergentintegrations.payments.stripe.checkout import CheckoutSessionRequest
+    coll = db.quranic_courses if data.course_type == "quranic" else db.language_courses
+    course = await coll.find_one({"id": data.course_id}, {"_id": 0})
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    origin = data.origin_url.rstrip("/")
+    if not origin.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Invalid origin")
+    amount = float(course.get("price") or 0) or DEFAULT_REGISTRATION_FEE
+    reg = {
+        "id": str(uuid.uuid4()),
+        "type": "registration",
+        "course_id": course["id"],
+        "course_type": data.course_type,
+        "course_title": course["title"],
+        "name": data.name.strip(),
+        "email": data.email.lower(),
+        "phone": data.phone.strip(),
+        "start_date": data.start_date,
+        "amount": amount,
+        "currency": "usd",
+        "payment_status": "pending",
+        "confirmation_email_sent": False,
+        "enrolled_at": datetime.now(timezone.utc).isoformat(),
+    }
+    session = await _stripe(request).create_checkout_session(CheckoutSessionRequest(
+        amount=amount, currency="usd",
+        success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{origin}/payment/cancel",
+        metadata={"enrollment_id": reg["id"], "course_id": course["id"], "email": reg["email"]},
+    ))
+    reg["session_id"] = session.session_id
+    await db.enrollments.insert_one(reg)
+    await db.payment_transactions.insert_one({
+        "session_id": session.session_id, "enrollment_id": reg["id"], "email": reg["email"],
+        "amount": amount, "currency": "usd", "metadata": {"course_id": course["id"]},
+        "status": "initiated", "payment_status": "pending",
+        "created_at": reg["enrolled_at"], "updated_at": reg["enrolled_at"],
+    })
+    return {"checkout_url": session.url, "session_id": session.session_id}
+
+
+@api_router.get("/payments/status/{session_id}")
+async def payment_status(session_id: str, request: Request):
+    tx = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if not tx:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    if tx["payment_status"] != "paid":
+        try:
+            st = await _stripe(request).get_checkout_status(session_id)
+            if st.payment_status == "paid":
+                await _mark_registration_paid(session_id)
+            elif st.status == "expired":
+                await db.payment_transactions.update_one({"session_id": session_id},
+                                                         {"$set": {"status": "expired", "payment_status": "expired"}})
+                await db.enrollments.update_one({"id": tx["enrollment_id"]}, {"$set": {"payment_status": "expired"}})
+        except Exception as e:
+            logger.error(f"Stripe status check failed for {session_id}: {e}")
+        tx = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    reg = await db.enrollments.find_one({"id": tx["enrollment_id"]}, {"_id": 0, "course_title": 1, "start_date": 1})
+    return {"session_id": session_id, "status": tx["status"], "payment_status": tx["payment_status"],
+            "course_title": (reg or {}).get("course_title"), "start_date": (reg or {}).get("start_date")}
+
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    body = await request.body()
+    try:
+        evt = await _stripe(request).handle_webhook(body, request.headers.get("Stripe-Signature"))
+    except Exception as e:
+        logger.error(f"Stripe webhook error: {e}")
+        raise HTTPException(status_code=400, detail="Invalid webhook")
+    if evt.payment_status == "paid" and evt.session_id:
+        await _mark_registration_paid(evt.session_id)
+    return {"status": "ok"}
+
+
+@api_router.get("/admin/enrollments")
+async def admin_list_enrollments(admin: dict = Depends(require_admin)):
+    return await db.enrollments.find({"type": "registration"}, {"_id": 0}).sort("enrolled_at", -1).to_list(1000)
+
 
 
 # ---------------- Blogs ----------------

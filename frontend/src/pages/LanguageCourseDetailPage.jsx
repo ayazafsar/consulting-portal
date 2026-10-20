@@ -6,6 +6,7 @@ import {
 import { toast } from "sonner";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { RegisterCourseButton } from "../components/RegisterCourseButton";
 import { Reveal } from "../components/Reveal";
 
 const inputClass =
@@ -226,6 +227,7 @@ export default function LanguageCourseDetailPage() {
                         {enrolling && <Loader2 className="h-4 w-4 animate-spin" />}
                         Enrol now
                       </button>
+                      <RegisterCourseButton course={course} courseType="language" testId="lc-course-detail-register-btn" label="Register & pay" className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-forest py-3.5 font-display text-sm font-bold text-forest transition-transform duration-200 hover:-translate-y-0.5" />
                     </div>
                     <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
                       {user ? `Enrolling as ${user.email}` : "Small live cohorts · certificate of completion included"}

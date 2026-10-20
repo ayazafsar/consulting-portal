@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BookOpen, Clock, Layers3, User2, Loader2, ArrowUpRight, LogIn } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { RegisterCourseButton } from "../components/RegisterCourseButton";
 import { Reveal, Chapter } from "../components/Reveal";
 
 const COURSE_CATEGORIES = ["All", "Language", "Linguistics", "Literature", "AI and Digital Turn in Literature"];
@@ -210,7 +211,8 @@ export default function LanguageCoursePage({ program }) {
                     <span className="flex items-center gap-1.5"><Layers3 className="h-3.5 w-3.5 text-gold-dark" />{c.lessons} lessons</span>
                     <span className="flex items-center gap-1.5"><User2 className="h-3.5 w-3.5 text-gold-dark" />{c.instructor}</span>
                   </div>
-                  <div className="mt-5 flex items-center justify-end border-t border-border pt-5">
+                  <div className="mt-5 flex items-center justify-between border-t border-border pt-5">
+                    <RegisterCourseButton course={c} courseType="language" testId={`lc-course-register-btn-${i}`} />
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors group-hover:text-gold-dark">
                       View module <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
