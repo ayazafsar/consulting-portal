@@ -1314,8 +1314,14 @@ async def create_registration_checkout(data: RegistrationInput, request: Request
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
     origin = data.origin_url.rstrip("/")
-    if not origin.startswith(("http://", "https://")):
+    if origin not in {FRONTEND_URL.rstrip("/"), (request.headers.get("origin") or "").rstrip("/")}:
         raise HTTPException(status_code=400, detail="Invalid origin")
+    try:
+        start = datetime.strptime(data.start_date, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid start date")
+    if start < datetime.now(timezone.utc).date():
+        raise HTTPException(status_code=422, detail="Start date cannot be in the past")
     amount = float(course.get("price") or 0) or DEFAULT_REGISTRATION_FEE
     reg = {
         "id": str(uuid.uuid4()),

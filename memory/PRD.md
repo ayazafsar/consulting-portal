@@ -144,3 +144,20 @@ kinetic masked hero, editorial marquee, parallax).
 2. Admin tutor/course manager in the admin area
 3. Calendar link decision (Calendly/Cal.com URL vs. keep manual 24-hour callback)
 4. Next category hub (blogs or training)
+
+## Implemented (2026-06, Course Registration & Stripe Payments)
+- Register button on every course card + detail page (Quranic Studies, IELTS, TOEFL, English Language) → modal
+  (full name, email, phone, pre-filled read-only course, preferred start date ≥ today) → Stripe Checkout (USD)
+- Backend: POST /api/registrations/checkout, GET /api/payments/status/{session_id} (polls Stripe, idempotent),
+  POST /api/webhook/stripe, GET /api/admin/enrollments (admin only)
+- Registrations stored in `enrollments` collection with type="registration" (existing free Quranic enrollments
+  in same collection are filtered out of admin list; free-enroll duplicate check/my-enrollments ignore registrations)
+- payment_transactions collection; confirmation email sent after paid (idempotent)
+- Fee: course.price if > 0, else DEFAULT_REGISTRATION_FEE $49 (not displayed on site — shown on Stripe checkout)
+- Stripe key: STRIPE_SECRET_KEY (empty placeholder) → falls back to STRIPE_API_KEY (platform test key)
+- /payment/success, /payment/cancel pages; /admin/enrollments page + AdminNav "Enrollments"
+- Tested: iteration_1.json — backend 16/16, frontend 100%, real test-card payment end-to-end
+
+## Backlog
+- P1: Deploy latest batch + verify production DB/data
+- P2: Per-course fee editing for language courses in admin; refund action from admin enrollments; CSV export

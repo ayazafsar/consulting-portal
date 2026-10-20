@@ -1,0 +1,40 @@
+{
+  "summary": "E2E tested course registration + Stripe Checkout. Backend: 16/16 pytest passed (validation 422/404/400, checkout session creation for quranic+language, status polling, admin list auth 401/403/200, webhook bad-signature 400, free-enroll regression). Frontend: Register buttons on /quranic-studies (7), /ielts-courses, /toefl-courses, /english-language-courses (6 each) open the modal without navigating; course input pre-filled + readonly; validation toasts work; detail-page register buttons (course-detail-register-btn, lc-course-detail-register-btn) work; card click outside button still navigates to detail. A full Stripe test payment (4242 card, $49 default fee) went through to /payment/success with course + start date. The status API returned paid, the DB record shows payment_status=paid and confirmation_email_sent=true, and the admin table shows a PAID badge. /payment/cancel shows payment-cancelled. /admin/enrollments: guest -> admin-login-required, non-admin -> admin-access-denied, admin -> table + admin-nav-enrollments.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/registrations/checkout", "issue": "start_date is only regex-validated: impossible dates (2020-13-45) and past dates are accepted (201). Frontend sets min=today but the API does not enforce it."},
+      {"endpoint": "POST /api/registrations/checkout", "issue": "origin_url is client-controlled and any https origin is accepted (e.g. https://evil.example.com), then used for the Stripe success/cancel URLs. Open-redirect risk; use FRONTEND_URL or an allowlist."},
+      {"endpoint": "POST /api/registrations/checkout", "issue": "Student email is not passed to Stripe (customer_email), so the user must type their email again on Stripe Checkout."},
+      {"endpoint": "GET /api/admin/enrollments", "issue": "Abandoned checkouts stay 'pending' forever. Expiry is only recorded when someone polls /payments/status, and the admin list never syncs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Register modal", "issues": ["Preferred start date uses the browser's native date input instead of a shadcn Calendar/Popover date picker"]},
+      {"screen": "Course / language detail sidebar", "issues": ["'Enroll now' and 'Register & pay' buttons are stacked with almost no vertical gap (~2px). Add mt-3.", "Inconsistent spelling: 'Enrol' on the language detail page vs 'Enroll' on the Quranic detail page (pre-existing)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_registrations_stripe.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Validate start_date as a real date that is >= today on the backend (datetime.date.fromisoformat + compare)",
+    "Don't trust origin_url blindly: validate against FRONTEND_URL / allowed origins",
+    "Optional: pass the student email to Stripe Checkout so it is prefilled",
+    "Optional: add mt-3 spacing between the Enroll now and Register & pay buttons; consider a shadcn Calendar for the start date"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1900 lines; consider splitting payments/registrations into their own router module",
+    "_mark_registration_paid is idempotent via find_one_and_update with $ne paid. Good: prevents double emails from webhook + polling.",
+    "RegistrationInput.start_date has no semantic validation",
+    "Admin list returns up to 1000 rows with no pagination"
+  ],
+  "updated_files": ["/app/backend/tests/test_registrations_stripe.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin from /app/memory/test_credentials.md works. Non-admin users are created via /api/auth/register (first_name, last_name, email, phone must be 11 digits e.g. 03001234567, password).",
+  "seed_data_creation": "Several TEST_Student / 'TEST Student UI' registrations (mostly pending, 1 paid: session cs_test_a1w1NBDep7KFJRHp3mL8L0nxlP2amlZ7Ag0KFHbPugI2dfl3cMMQXH2Dvq) in enrollments + payment_transactions; test_*@example.com users",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Browser clock is ~Oct 2026, so use future start dates like 2027-01-15. On Stripe hosted checkout, fill #email, #cardNumber, #cardExpiry, #cardCvc, #billingName and #billingPostalCode, then click [data-testid=hosted-payment-submit-button]. The redirect back to /payment/success takes ~5s."
+}
