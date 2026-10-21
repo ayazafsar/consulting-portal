@@ -153,7 +153,8 @@ kinetic masked hero, editorial marquee, parallax).
 - Registrations stored in `enrollments` collection with type="registration" (existing free Quranic enrollments
   in same collection are filtered out of admin list; free-enroll duplicate check/my-enrollments ignore registrations)
 - payment_transactions collection; confirmation email sent after paid (idempotent)
-- Fee: course.price if > 0, else DEFAULT_REGISTRATION_FEE $49 (not displayed on site — shown on Stripe checkout)
+- Fee: course.price from DB (price <= 0 → 400); shown only on Stripe checkout
+- Fix (2026-06): preview iframe blocked Stripe so page reloaded home; checkout now opens in new tab when framed (popup blocked → toast with link). Tested iteration_2.json
 - Stripe key: STRIPE_SECRET_KEY (empty placeholder) → falls back to STRIPE_API_KEY (platform test key)
 - /payment/success, /payment/cancel pages; /admin/enrollments page + AdminNav "Enrollments"
 - Tested: iteration_1.json — backend 16/16, frontend 100%, real test-card payment end-to-end

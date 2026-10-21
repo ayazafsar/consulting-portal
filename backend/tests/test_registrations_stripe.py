@@ -44,7 +44,7 @@ def lcourse(s):
 
 def payload(cid, ctype, **kw):
     p = {"course_id": cid, "course_type": ctype, "name": "TEST_Student", "email": "delivered@resend.dev",
-         "phone": "+92 300 1234567", "start_date": "2026-03-01", "origin_url": BASE_URL}
+         "phone": "+92 300 1234567", "start_date": "2027-01-15", "origin_url": BASE_URL}
     p.update(kw)
     return p
 
@@ -81,7 +81,7 @@ class TestCheckoutFlow:
         sj = st.json()
         assert sj["payment_status"] in ("pending", "unpaid")
         assert sj["course_title"] == qcourse["title"]
-        assert sj["start_date"] == "2026-03-01"
+        assert sj["start_date"] == "2027-01-15"
         rows = admin.get(f"{API}/admin/enrollments").json()
         row = next((x for x in rows if x.get("session_id") == sid), None)
         assert row and row["payment_status"] == "pending" and row["type"] == "registration"
@@ -143,3 +143,43 @@ class TestRegressionFreeEnroll:
         assert r2.status_code == 409
         mine = u.get(f"{API}/quranic-courses/my/enrollments").json()
         assert len(mine) == 1 and mine[0].get("type") != "registration"
+
+
+def _stripe_amount(sid):
+    # Retrieve Stripe session amount_total (cents) using backend secret key
+    import stripe
+    from dotenv import dotenv_values
+    env = dotenv_values("/app/backend/.env")
+    stripe.api_key = env.get("STRIPE_SECRET_KEY") or env.get("STRIPE_API_KEY")
+    return stripe.checkout.Session.retrieve(sid).amount_total
+
+
+class TestDbPrice:
+    # Checkout amount must equal DB course price (no $49 default)
+    def test_quranic_amount_equals_db_price(self, s, qcourse):
+        r = s.post(f"{API}/registrations/checkout", json=payload(qcourse["id"], "quranic"))
+        assert r.status_code == 201, r.text
+        assert _stripe_amount(r.json()["session_id"]) == int(round(float(qcourse["price"]) * 100))
+
+    @pytest.mark.parametrize("idx", [0, 8, 14])
+    def test_language_amount_equals_db_price(self, s, idx):
+        courses = s.get(f"{API}/language-courses").json()
+        c = courses[idx]
+        r = s.post(f"{API}/registrations/checkout", json=payload(c["id"], "language"))
+        assert r.status_code == 201, r.text
+        assert _stripe_amount(r.json()["session_id"]) == int(round(float(c["price"]) * 100))
+
+    def test_price_zero_returns_400(self, s, qcourse):
+        from pymongo import MongoClient
+        from dotenv import dotenv_values
+        env = dotenv_values("/app/backend/.env")
+        coll = MongoClient(env["MONGO_URL"])[env["DB_NAME"]].quranic_courses
+        orig = coll.find_one({"id": qcourse["id"]})["price"]
+        try:
+            coll.update_one({"id": qcourse["id"]}, {"$set": {"price": 0}})
+            r = s.post(f"{API}/registrations/checkout", json=payload(qcourse["id"], "quranic"))
+            assert r.status_code == 400, r.text
+            assert "price" in r.json().get("detail", "").lower()
+        finally:
+            coll.update_one({"id": qcourse["id"]}, {"$set": {"price": orig}})
+        assert coll.find_one({"id": qcourse["id"]})["price"] == orig

@@ -1,0 +1,28 @@
+{
+  "summary": "Retested the bug where submitting the register modal went to the home page instead of Stripe. FIXED. Backend pytest 21/21 passed. New tests check that the Stripe session amount_total equals the DB price for 1 quranic and 3 language courses, and that a price of 0 returns 400 (price was set via Mongo and then restored to 10.0). Frontend: (1) Top-level /quranic-studies course-register-btn-0 goes to checkout.stripe.com at US$10.00 (Quranic Arabic for Beginners). (2) FRAMED test: a page with an iframe of /quranic-studies; submitting inside the iframe opened a new tab on checkout.stripe.com at $10.00, and the iframe stayed on /quranic-studies (did not go to home). (3) Hub pages: /ielts-courses $25, /toefl-courses $25, /english-language-courses $20. Detail pages: course-detail-register-btn (Tafsir) $30, lc-course-detail-register-btn (TOEFL Listening) $20. All match the DB. (5) A full test payment with the 4242 card on the user's sandbox account went to /payment/success with payment-success, course and start date, and /admin/enrollments showed a PAID badge.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RegisterCourseButton (framed mode)", "issue": "After the Stripe tab opens, the registration modal stays open with the form still filled. Clicking submit again would create another pending registration and Stripe session. Consider closing the modal after the tab opens. The 'Stripe checkout opened in a new tab' toast was not detected about 5s after submit (it may have already expired). Not verified.", "selector": "course-register-btn-0-modal", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_registrations_stripe.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: when framed and window.open returns null (popup blocked), the code falls back to window.location.assign inside the iframe, which brings back the original bug. Show an error toast or a clickable link to checkout_url instead.",
+    "Optional: close the modal after the Stripe tab opens in framed mode"
+  ],
+  "critical_code_review_comments": [
+    "RegisterCourseButton submit(): window.open('') is called synchronously before the await, which keeps the user gesture, so popup blockers allow it. Correct approach.",
+    "Popup-blocked fallback in framed mode goes through the same iframe navigation path as the original bug (tab === null, so the else branch runs)",
+    "Backend: price <= 0 now returns 400 and there is no $49 default; the amount comes from the DB. Verified via the Stripe API."
+  ],
+  "updated_files": ["/app/backend/tests/test_registrations_stripe.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin from /app/memory/test_credentials.md works",
+  "seed_data_creation": "None left. All TEST-named enrollments (17), their payment_transactions (15) and 2 test_*@example.com users were deleted. The Quranic Arabic for Beginners price was restored to 10.0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Container/browser date is Oct 2026, so use start date 2027-01-15. Stripe amounts are verified in pytest via stripe.checkout.Session.retrieve with STRIPE_SECRET_KEY. Framed test: page.goto(/about), then page.set_content with an iframe, then context.expect_page around the submit click."
+}

@@ -19,7 +19,7 @@ function Field({ label, children }) {
   );
 }
 
-function RegisterForm({ course, courseType, testPrefix }) {
+function RegisterForm({ course, courseType, testPrefix, onDone }) {
   const { user } = useAuth();
   const [form, setForm] = useState({
     name: user?.name || "", email: user?.email || "", phone: user?.phone || "", start_date: "",
@@ -43,8 +43,14 @@ function RegisterForm({ course, courseType, testPrefix }) {
       if (!data?.checkout_url) throw new Error("Could not start payment. Please try again.");
       if (tab) {
         tab.location.href = data.checkout_url;
-        setSubmitting(false);
         toast.success("Stripe checkout opened in a new tab");
+        onDone();
+      } else if (framed) {
+        setSubmitting(false);
+        toast("Pop-up blocked — open secure checkout", {
+          duration: 20000,
+          action: { label: "Open checkout", onClick: () => window.open(data.checkout_url, "_blank") },
+        });
       } else {
         window.location.assign(data.checkout_url);
       }
@@ -103,7 +109,7 @@ export function RegisterCourseButton({ course, courseType, testId, className, la
           <DialogDescription className="text-sm text-muted-foreground">
             Fill in your details, then complete payment to confirm your seat.
           </DialogDescription>
-          {open && <RegisterForm course={course} courseType={courseType} testPrefix={`${testId}-modal`} />}
+          {open && <RegisterForm course={course} courseType={courseType} testPrefix={`${testId}-modal`} onDone={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>
     </span>
