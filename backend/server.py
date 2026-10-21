@@ -1240,7 +1240,6 @@ async def enroll_language_course(course_id: str, data: EnrollInput, request: Req
 # ---------------- Course Registration & Stripe Payments ----------------
 
 STRIPE_KEY = os.environ.get("STRIPE_SECRET_KEY") or os.environ.get("STRIPE_API_KEY")
-DEFAULT_REGISTRATION_FEE = 49.0
 
 
 class RegistrationInput(BaseModel):
@@ -1322,7 +1321,9 @@ async def create_registration_checkout(data: RegistrationInput, request: Request
         raise HTTPException(status_code=422, detail="Invalid start date")
     if start < datetime.now(timezone.utc).date():
         raise HTTPException(status_code=422, detail="Start date cannot be in the past")
-    amount = float(course.get("price") or 0) or DEFAULT_REGISTRATION_FEE
+    amount = float(course.get("price") or 0)
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="Registration for this course is not open yet — no price has been set")
     reg = {
         "id": str(uuid.uuid4()),
         "type": "registration",

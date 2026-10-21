@@ -34,12 +34,22 @@ function RegisterForm({ course, courseType, testPrefix }) {
     if (!/^\+?[0-9 ()-]{7,20}$/.test(form.phone.trim())) return toast.error("Please enter a valid phone number");
     if (!form.start_date) return toast.error("Please choose a preferred start date");
     setSubmitting(true);
+    const framed = window.self !== window.top;
+    const tab = framed ? window.open("", "_blank") : null;
     try {
       const { data } = await api.post("/registrations/checkout", {
         ...form, course_id: course.id, course_type: courseType, origin_url: window.location.origin,
       });
-      window.location.href = data.checkout_url;
+      if (!data?.checkout_url) throw new Error("Could not start payment. Please try again.");
+      if (tab) {
+        tab.location.href = data.checkout_url;
+        setSubmitting(false);
+        toast.success("Stripe checkout opened in a new tab");
+      } else {
+        window.location.assign(data.checkout_url);
+      }
     } catch (err) {
+      if (tab) tab.close();
       toast.error(formatApiError(err));
       setSubmitting(false);
     }
