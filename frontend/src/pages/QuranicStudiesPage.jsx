@@ -166,7 +166,14 @@ export default function QuranicStudiesPage() {
                     <span className="flex items-center gap-1.5"><User2 className="h-3.5 w-3.5 text-gold-dark" />{c.instructor}</span>
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-border pt-5">
-                    <RegisterCourseButton course={c} courseType="quranic" testId={`course-register-btn-${i}`} />
+                    <div className="flex items-center gap-4">
+                      <RegisterCourseButton course={c} courseType="quranic" testId={`course-register-btn-${i}`} />
+                      {c.price > 0 && (
+                        <p className="text-sm text-muted-foreground" data-testid={`course-price-${i}`}>
+                          <span className="font-display text-xl font-extrabold text-forest-deep">${c.price}</span> /lesson
+                        </p>
+                      )}
+                    </div>
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors group-hover:text-gold-dark">
                       View course <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>

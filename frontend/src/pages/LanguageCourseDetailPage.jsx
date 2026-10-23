@@ -215,7 +215,7 @@ export default function LanguageCourseDetailPage() {
                     <p className="mt-3 font-display text-xl font-bold text-forest-deep">Enrol in this module</p>
                     {course.price > 0 && (
                       <p className="mt-3 text-sm text-muted-foreground" data-testid="lc-course-detail-price">
-                        <span className="font-display text-xl font-extrabold text-forest-deep">${course.price}</span> /course
+                        <span className="font-display text-xl font-extrabold text-forest-deep">${course.price}</span> /lesson
                       </p>
                     )}
                     <div className="mt-6 space-y-3">
