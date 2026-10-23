@@ -164,3 +164,5 @@ kinetic masked hero, editorial marquee, parallax).
 - P2: Per-course fee editing for language courses in admin; refund action from admin enrollments; CSV export
 
 ## Fix (2026-06): Course detail pages (Quranic + language) show DB price "$X /course" in Tutoring style inside enroll card (when price > 0). Tested iteration_3.json
+
+## 2026-06: Listing cards show "$X /lesson" next to Register (price>0); detail label changed to /lesson. Tested iteration_4.json

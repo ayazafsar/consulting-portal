@@ -169,7 +169,7 @@ export default function QuranicStudiesPage() {
                     <div className="flex items-center gap-4">
                       <RegisterCourseButton course={c} courseType="quranic" testId={`course-register-btn-${i}`} />
                       {c.price > 0 && (
-                        <p className="text-sm text-muted-foreground" data-testid={`course-price-${i}`}>
+                        <p className="whitespace-nowrap text-sm text-muted-foreground" data-testid={`course-price-${i}`}>
                           <span className="font-display text-xl font-extrabold text-forest-deep">${c.price}</span> /lesson
                         </p>
                       )}

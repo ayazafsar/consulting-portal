@@ -1,0 +1,20 @@
+{
+  "summary": "Frontend-only test of the course price shown on listing cards and the label change from '/course' to '/lesson'. All 7 Quranic cards and all 18 IELTS/TOEFL/English cards show '$<price> /lesson' to the right of the Register button. The values match GET /api/quranic-courses and GET /api/language-courses. The amount span uses the classes 'font-display text-xl font-extrabold text-forest-deep' (weight 800, 20px), the same as Tutoring. The detail pages course-detail-price and lc-course-detail-price read '$X /lesson', and the text '/course' does not appear on the page. Regression checks: Register opens the registration modal and the URL does not change; clicking the price area or the title opens the detail page; 'View course'/'View module' stays at the right; no horizontal overflow at 390px. No registrations were submitted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/ielts-courses, /toefl-courses, /english-language-courses at mobile 390px", "issues": ["Minor: the card footer is crowded. '/lesson' wraps below '$25' (price box is 48px tall), and 'View module' wraps onto 2 lines. Quranic cards ('View course' is shorter) fit on one line. Optional fix: add whitespace-nowrap to the price <p> and the View link, or reduce the gap at small widths."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: on mobile, stop '/lesson' and 'View module' from wrapping in the LanguageCoursePage card footer (whitespace-nowrap / smaller gap)"],
+  "critical_code_review_comments": ["The price-block JSX is duplicated across 4 files. A small shared <PriceTag price={} /> component would be cleaner. Not blocking."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All current course prices are > 0, so the branch that hides the price when price is 0 or null was only code-reviewed (c.price > 0 &&), not rendered. Visual-edit tooling inserts nested spans, so use .first or span.font-extrabold when selecting inside the price elements."
+}
