@@ -206,6 +206,11 @@ export default function CourseDetailPage() {
                   <>
                     <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-gold-dark">Enrollment</p>
                     <p className="mt-3 font-display text-xl font-bold text-forest-deep">Enrol in this course</p>
+                    {course.price > 0 && (
+                      <p className="mt-3 text-sm text-muted-foreground" data-testid="course-detail-price">
+                        <span className="font-display text-xl font-extrabold text-forest-deep">${course.price}</span> /course
+                      </p>
+                    )}
                     <div className="mt-6 space-y-3">
                       {!user && (
                         <>
