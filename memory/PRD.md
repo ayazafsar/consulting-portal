@@ -162,3 +162,5 @@ kinetic masked hero, editorial marquee, parallax).
 ## Backlog
 - P1: Deploy latest batch + verify production DB/data
 - P2: Per-course fee editing for language courses in admin; refund action from admin enrollments; CSV export
+
+## Fix (2026-06): Course detail pages (Quranic + language) show DB price "$X /course" in Tutoring style inside enroll card (when price > 0). Tested iteration_3.json

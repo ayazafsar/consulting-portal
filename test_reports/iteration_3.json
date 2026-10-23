@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only verification of course price display on detail pages. 4 Quranic courses ($10,$8,$30,$35) and 4 language modules (IELTS Reading $25, TOEFL Reading $25, TOEFL Listening $20, English Language Reading $20) show '$<price> /course' matching API prices. Price span computed style (Plus Jakarta Sans, 20px, 800, rgb(10,41,30)) is identical to the Tutoring '$X /session' span; parent is 14px muted. Enroll now + Register & pay buttons present on all pages; Register opens modal on both detail page types. List pages /quranic-studies and /ielts-courses have no price added. No registrations created.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Price is rendered as raw number (${course.price}); a fractional price like 12.5 would show '$12.5' rather than '$12.50'. Same as Tutoring behavior, so acceptable per requirement.",
+    "Pre-existing (out of scope): registration modal 'Preferred start date' uses native browser date input instead of shadcn calendar."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Price elements: data-testid=course-detail-price (CourseDetailPage) and lc-course-detail-price (LanguageCourseDetailPage), shown only when price>0 and not enrolled. Verified via Playwright as guest."
+}
