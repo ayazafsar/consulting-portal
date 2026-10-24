@@ -25,6 +25,7 @@ import AdminBlogsPage from "@/pages/AdminBlogsPage";
 import AboutPage from "@/pages/AboutPage";
 import LanguageCoursePage from "@/pages/LanguageCoursePage";
 import LanguageCourseDetailPage from "@/pages/LanguageCourseDetailPage";
+import TutorsPage from "@/pages/TutorsPage";
 import AdminEnrollmentsPage from "@/pages/AdminEnrollmentsPage";
 import { PaymentSuccessPage, PaymentCancelPage } from "@/pages/PaymentResultPage";
 import { CATEGORIES } from "@/data/categories";
@@ -75,6 +76,9 @@ function App() {
               <Route path="/ielts-courses" element={<LanguageCoursePage program="ielts" />} />
               <Route path="/toefl-courses" element={<LanguageCoursePage program="toefl" />} />
               <Route path="/english-language-courses" element={<LanguageCoursePage program="english-language" />} />
+              <Route path="/english-literature-courses" element={<LanguageCoursePage program="english-literature" />} />
+              <Route path="/ai-digital-literature-courses" element={<LanguageCoursePage program="ai-digital-literature" />} />
+              <Route path="/tutors" element={<TutorsPage />} />
               <Route path="/language-course/:courseId" element={<LanguageCourseDetailPage />} />
               <Route path="/quranic-studies" element={<QuranicStudiesPage />} />
               <Route path="/quranic-studies/:courseId" element={<CourseDetailPage />} />
@@ -84,7 +88,7 @@ function App() {
               <Route path="/admin/enrollments" element={<AdminEnrollmentsPage />} />
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/payment/cancel" element={<PaymentCancelPage />} />
-              {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies", "blogs", "ielts-courses", "toefl-courses", "english-language-courses"].includes(c.slug)).map((c) => (
+              {CATEGORIES.filter((c) => !["online-tutoring", "quranic-studies", "blogs", "ielts-courses", "toefl-courses", "english-language-courses", "english-literature-courses", "ai-digital-literature-courses"].includes(c.slug)).map((c) => (
                 <Route key={c.slug} path={c.path} element={<ComingSoonPage slug={c.slug} />} />
               ))}
               <Route path="/privacy-policy" element={<ComingSoonPage slug="privacy-policy" />} />

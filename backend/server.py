@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from literature_seed import LITERATURE_COURSES_SEED, FACULTY_SEED
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent
@@ -470,6 +471,7 @@ _CONTENT_COLLECTIONS = {
     "case-studies": "case_studies",
     "tutors": "tutors",
     "courses": "quranic_courses",
+    "faculty": "faculty",
 }
 
 
@@ -533,6 +535,15 @@ class TutorInput(BaseModel):
     order: int = 0
 
 
+class FacultyInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    qualification: str = Field(default="", max_length=160)
+    institution: str = Field(default="", max_length=200)
+    courses: list = []
+    bio: str = Field(default="", max_length=600)
+    order: int = 0
+
+
 class CourseInput(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     level: str = Field(default="Beginner", max_length=40)
@@ -554,6 +565,7 @@ _CONTENT_WRITE = {
     "case-studies": ("case_studies", CaseStudyInput),
     "tutors": ("tutors", TutorInput),
     "courses": ("quranic_courses", CourseInput),
+    "faculty": ("faculty", FacultyInput),
 }
 
 
@@ -1198,7 +1210,7 @@ async def my_language_enrollments(user: dict = Depends(get_current_user)):
 @api_router.get("/language-courses")
 async def list_language_courses(program: Optional[str] = None):
     query = {"program": program} if program else {}
-    return await db.language_courses.find(query, {"_id": 0}).sort("order", 1).to_list(100)
+    return await db.language_courses.find(query, {"_id": 0}).sort("order", 1).to_list(300)
 
 
 @api_router.get("/language-courses/{course_id}")
@@ -1871,6 +1883,12 @@ async def startup():
     await seed_collection("tutors", TUTORS_SEED)
     await seed_collection("quranic_courses", COURSES_SEED)
     await seed_collection("language_courses", LANGUAGE_COURSES_SEED)
+    for program in ("english-literature", "ai-digital-literature"):
+        if await db.language_courses.count_documents({"program": program}) == 0:
+            docs = [{**d, "id": str(uuid.uuid4())} for d in LITERATURE_COURSES_SEED if d["program"] == program]
+            await db.language_courses.insert_many(docs)
+            logger.info(f"Seeded language_courses program {program} ({len(docs)} docs)")
+    await seed_collection("faculty", FACULTY_SEED)
     await seed_collection("blogs", BLOGS_SEED)
     async for blog in db.blogs.find({"word_count": {"$exists": False}}):
         content = blog.get("content", "")

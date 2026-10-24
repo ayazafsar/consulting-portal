@@ -31,6 +31,20 @@ const PROGRAM_META = {
     description:
       "Six comprehensive modules — Reading, Writing, Listening, Speaking, Grammar, and Pronunciation — for learners who want to build confident, accurate English across every skill.",
   },
+  "english-literature": {
+    title: "English Literature",
+    heading: "English literature,",
+    accent: "from GCSE to university.",
+    description:
+      "Twelve modules across literary forms and genres — Poetry, Novel, Short Story, Literary Criticism — and eight literary periods from Anglo-Saxon to Postcolonial, each offered at Beginner (GCSE), Intermediate (A-Level), and Advanced (Undergraduate) level.",
+  },
+  "ai-digital-literature": {
+    title: "AI and Digital Turn in Literature",
+    heading: "AI and the digital turn",
+    accent: "in literature.",
+    description:
+      "Two tracks — AI Tools in Literature Teaching and Research, and AI Changing Literature — exploring how AI supports literary analysis, writing, and research, and how it is transforming literary production, criticism, and readership. Every module runs at Beginner, Intermediate, and Advanced level.",
+  },
 };
 
 const levelColor = (level) =>
@@ -104,6 +118,7 @@ export default function LanguageCoursePage({ program }) {
   const [courses, setCourses] = useState(null);
   const [category, setCategory] = useState("All");
   const [level, setLevel] = useState("All");
+  const [track, setTrack] = useState("All");
 
   const meta = PROGRAM_META[program] || PROGRAM_META["english-language"];
 
@@ -111,6 +126,7 @@ export default function LanguageCoursePage({ program }) {
     setCourses(null);
     setCategory("All");
     setLevel("All");
+    setTrack("All");
     api
       .get(`/language-courses?program=${program}`)
       .then((r) => setCourses(r.data))
@@ -118,13 +134,17 @@ export default function LanguageCoursePage({ program }) {
   }, [program]);
 
   const filtered = (courses || []).filter(
-    (c) => (category === "All" || c.category === category) && (level === "All" || c.level === level)
+    (c) => (category === "All" || c.category === category) && (level === "All" || c.level === level) &&
+      (track === "All" || c.track === track)
   );
+  const tracks = [...new Set((courses || []).map((c) => c.track).filter(Boolean))];
 
   const hubPath = {
     ielts: "/ielts-courses",
     toefl: "/toefl-courses",
     "english-language": "/english-language-courses",
+    "english-literature": "/english-literature-courses",
+    "ai-digital-literature": "/ai-digital-literature-courses",
   }[program];
 
   return (
@@ -159,7 +179,16 @@ export default function LanguageCoursePage({ program }) {
           <div className="flex flex-wrap items-end justify-between gap-5">
             <Chapter index="01" label="Course modules" />
             <div className="flex flex-wrap gap-2" data-testid="lc-course-filters">
-              {COURSE_CATEGORIES.map((c) => (
+              {tracks.length > 0 && ["All", ...tracks].map((t) => (
+                <button key={t} data-testid={`lc-filter-track-${t.toLowerCase().replace(/\s+/g, "-")}`}
+                  onClick={() => setTrack(t)}
+                  className={`rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                    track === t ? "border-forest bg-forest text-bone" : "border-border bg-white text-foreground/60 hover:border-forest/40"
+                  }`}>
+                  {t}
+                </button>
+              ))}
+              {tracks.length === 0 && COURSE_CATEGORIES.map((c) => (
                 <button key={c} data-testid={`lc-filter-category-${c.toLowerCase().replace(/\s+/g, "-")}`}
                   onClick={() => setCategory(c)}
                   className={`rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
@@ -197,8 +226,8 @@ export default function LanguageCoursePage({ program }) {
                 <Link to={`/language-course/${c.id}`} data-testid={`lc-course-card-${i}`}
                   className="group flex h-full flex-col rounded-3xl border border-border bg-white p-7 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:border-gold/40 hover:shadow-[0_22px_55px_rgba(10,41,30,0.1)]">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-gold-dark">{c.category}</span>
-                    <span className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${levelColor(c.level)}`}>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-gold-dark">{c.track || c.category}</span>
+                    <span className={`shrink-0 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${levelColor(c.level)}`}>
                       {c.level}
                     </span>
                   </div>

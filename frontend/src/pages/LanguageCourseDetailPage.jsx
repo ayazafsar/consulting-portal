@@ -16,6 +16,8 @@ const PROGRAM_HUB = {
   ielts: { label: "IELTS Courses", path: "/ielts-courses" },
   toefl: { label: "TOEFL Courses", path: "/toefl-courses" },
   "english-language": { label: "English Language Courses", path: "/english-language-courses" },
+  "english-literature": { label: "English Literature Courses", path: "/english-literature-courses" },
+  "ai-digital-literature": { label: "AI and Digital Turn in Literature", path: "/ai-digital-literature-courses" },
 };
 
 export default function LanguageCourseDetailPage() {
@@ -117,6 +119,16 @@ export default function LanguageCourseDetailPage() {
               <span className="rounded-full border border-emerald-100/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-100/70">
                 {course.level}
               </span>
+              {course.audience && (
+                <span className="rounded-full border border-emerald-100/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-100/70" data-testid="lc-course-audience">
+                  {course.audience}
+                </span>
+              )}
+              {course.track && (
+                <span className="rounded-full border border-emerald-100/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-100/70" data-testid="lc-course-track">
+                  {course.track}
+                </span>
+              )}
             </div>
           </Reveal>
           <Reveal delay={0.14}>
@@ -127,6 +139,10 @@ export default function LanguageCourseDetailPage() {
           <Reveal delay={0.2}>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-emerald-100/70 sm:text-lg">
               {course.description}
+            </p>
+            <p className="mt-4 text-sm text-emerald-100/70" data-testid="lc-course-tutor">
+              Tutor:{" "}
+              <Link to="/tutors" className="font-semibold text-gold transition-colors hover:text-bone">{course.instructor}</Link>
             </p>
           </Reveal>
           <Reveal delay={0.26}>

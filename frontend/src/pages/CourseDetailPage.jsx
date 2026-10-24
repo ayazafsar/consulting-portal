@@ -120,6 +120,10 @@ export default function CourseDetailPage() {
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-emerald-100/70 sm:text-lg">
               {course.description}
             </p>
+            <p className="mt-4 text-sm text-emerald-100/70" data-testid="course-tutor">
+              Tutor:{" "}
+              <Link to="/tutors" className="font-semibold text-gold transition-colors hover:text-bone">{course.instructor}</Link>
+            </p>
           </Reveal>
           <Reveal delay={0.26}>
             <div className="mt-7 flex flex-wrap gap-6 text-sm text-emerald-100/70">

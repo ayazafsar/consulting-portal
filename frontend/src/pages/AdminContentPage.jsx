@@ -83,6 +83,20 @@ const COLLECTIONS = {
     title: (d) => d.name,
     sub: (d) => `${d.subject} · $${d.rate}/session`,
   },
+  faculty: {
+    label: "Faculty (Tutors page)", singular: "Faculty member",
+    description: "Faculty profiles shown on the Tutors page.",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "qualification", label: "Qualification", type: "text", placeholder: "e.g. PhD in English Literature" },
+      { key: "institution", label: "Institution", type: "text" },
+      { key: "courses", label: "Assigned courses", type: "list", hint: "One per line, e.g. IELTS" },
+      { key: "bio", label: "Short bio (optional)", type: "textarea" },
+      { key: "order", label: "Display order", type: "number" },
+    ],
+    title: (d) => d.name,
+    sub: (d) => [d.qualification, d.institution].filter(Boolean).join(" · "),
+  },
   courses: {
     label: "Courses", singular: "Course",
     description: "The Quranic Studies course catalog.",
