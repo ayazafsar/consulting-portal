@@ -173,3 +173,5 @@ kinetic masked hero, editorial marquee, parallax).
 - Routes /english-literature-courses, /ai-digital-literature-courses (Services menu), /tutors (navbar); track filters; audience/track chips; "Tutor:" line on all course detail pages
 - Admin Content Editor: "Faculty (Tutors page)" tab (editable); Online Tutoring tutors untouched
 - Tested iteration_5.json (backend 13/13, frontend 100%)
+
+## 2026-06: English Drama submodule (Tragedy, Comedy, Historical Plays) x 3 levels added to English Literature (39 modules); title-based idempotent seed for production. Tested iteration_6.json

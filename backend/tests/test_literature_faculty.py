@@ -19,13 +19,13 @@ def admin_session():
 
 # --- English Literature program ---
 class TestEnglishLiterature:
-    def test_36_modules(self):
+    def test_39_modules(self):
         r = requests.get(f"{BASE_URL}/api/language-courses", params={"program": "english-literature"})
         assert r.status_code == 200
         data = r.json()
-        assert len(data) == 36
+        assert len(data) == 39
         titles = {d["title"].rsplit(" (", 1)[0] for d in data}
-        assert len(titles) == 12
+        assert len(titles) == 13
         for d in data:
             assert "_id" not in d
             assert d["program"] == "english-literature"
@@ -35,7 +35,7 @@ class TestEnglishLiterature:
             assert d["price"] == PRICES[d["level"]]
             assert d["audience"], d["title"]
         levels = [d["level"] for d in data]
-        assert levels.count("Beginner") == levels.count("Intermediate") == levels.count("Advanced") == 12
+        assert levels.count("Beginner") == levels.count("Intermediate") == levels.count("Advanced") == 13
 
     def test_audience_mapping(self):
         data = requests.get(f"{BASE_URL}/api/language-courses", params={"program": "english-literature"}).json()
@@ -49,7 +49,7 @@ class TestEnglishLiterature:
         data = requests.get(f"{BASE_URL}/api/language-courses", params={"program": "english-literature"}).json()
         joined = " | ".join(d["title"] for d in data)
         for kw in ["Poetry", "Novel", "Short Story", "Literary Criticism", "Anglo-Saxon", "Medieval",
-                   "Renaissance", "Romantic", "Victorian", "Modern", "Postmodern", "Postcolonial"]:
+                   "Renaissance", "English Drama", "Romantic", "Victorian", "Modern", "Postmodern", "Postcolonial"]:
             assert kw in joined, kw
         print("tracks:", sorted({d["track"] for d in data}))
 
@@ -86,7 +86,7 @@ class TestExistingPrograms:
 
     def test_no_duplicate_literature_seed(self):
         data = requests.get(f"{BASE_URL}/api/language-courses").json()
-        assert len(data) == 18 + 36 + 24
+        assert len(data) == 18 + 39 + 24
 
 
 # --- Faculty CMS ---

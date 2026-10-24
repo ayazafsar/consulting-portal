@@ -279,7 +279,7 @@ def _build(items, program, category, framing, outcomes_tpl, start_order):
                 "price": price,
                 "order": order,
                 "description": f"{desc} {framing[level]}",
-                "outcomes": [o.format(topic=title.lower()) for o in outcomes_tpl[level]],
+                "outcomes": [o.format(topic=title if title.startswith("English") else title.lower()) for o in outcomes_tpl[level]],
                 "curriculum": lessons,
             })
             order += 1

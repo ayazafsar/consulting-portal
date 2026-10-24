@@ -36,7 +36,7 @@ const PROGRAM_META = {
     heading: "English literature,",
     accent: "from GCSE to university.",
     description:
-      "Twelve modules across literary forms and genres — Poetry, Novel, Short Story, Literary Criticism — and eight literary periods from Anglo-Saxon to Postcolonial, each offered at Beginner (GCSE), Intermediate (A-Level), and Advanced (Undergraduate) level.",
+      "Thirteen modules across literary forms and genres — Poetry, Novel, Short Story, English Drama, Literary Criticism — and eight literary periods from Anglo-Saxon to Postcolonial, each offered at Beginner (GCSE), Intermediate (A-Level), and Advanced (Undergraduate) level.",
   },
   "ai-digital-literature": {
     title: "AI and Digital Turn in Literature",

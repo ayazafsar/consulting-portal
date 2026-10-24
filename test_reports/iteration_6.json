@@ -1,0 +1,28 @@
+{
+  "summary": "Tested the English Drama submodule added under English Literature. Backend: 17/17 pytest pass. The API returns 39 english-literature modules, including English Drama Beginner/Intermediate/Advanced with track 'Literary Forms and Genres', instructor Dr Awais Wasi, audiences GCSE / A-Level / Undergraduate / University, prices 20/25/30, 6 lessons each, 3 outcomes, and the right order (after Short Story Advanced, before Literary Criticism Beginner). Restarting the backend did not create duplicates (still 39; total 81 = 18+39+24). ai-digital-literature (24) and ielts/toefl/english-language (6 each) are unchanged. Frontend: the listing shows 39 cards; the drama cards show $20/$25/$30 /lesson and a Register button; the 'Literary Forms and Genres' filter shows 15 cards; the detail page shows the audience/track chips, Tutor line, 6 lessons, $20 /lesson, and the Register & pay modal opens with the course prefilled (not paid). FAILED requirement: the hub description in LanguageCoursePage.jsx was not updated and does not mention English Drama.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/english-literature-courses hero", "issues": ["Hub description still says 'Twelve modules across literary forms and genres — Poetry, Novel, Short Story, Literary Criticism — ...' and does not mention English Drama (there are now 13 modules). The file named in the review request (frontend/src/pages/LanguageCoursePage.jsx line 39) was never edited (git diff shows only backend files changed)."]},
+      {"screen": "English Drama detail outcomes", "issues": ["Outcome text reads 'Read english drama texts closely...' with 'english' in lowercase, because the outcomes template uses title.lower(). Minor; consider keeping 'English' capitalised."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_english_drama.py", "/app/backend/tests/test_literature_faculty.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Update the english-literature description in frontend/src/pages/LanguageCoursePage.jsx to mention English Drama (e.g. 'Thirteen modules ... Poetry, Novel, Short Story, English Drama (Tragedy, Comedy, Historical Plays), Literary Criticism ...')",
+    "Optional: capitalise 'English' in the English Drama outcome strings"
+  ],
+  "critical_code_review_comments": [
+    "ENGLISH_DRAMA_SEED uses float order values (108.25/108.5/108.75). Sorting works, but if any admin or Pydantic model declares order:int, an edit could round or reject them. Integers would be safer (e.g. re-number the orders).",
+    "The idempotent seed matches on program+title. If an admin renames a drama module, it will be inserted again on the next restart."
+  ],
+  "updated_files": ["/app/backend/tests/test_literature_faculty.py (36->39, 12->13 titles, total 81, English Drama keyword)", "/app/backend/tests/test_english_drama.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "90% (hub description requirement not met)"},
+  "seed_data_creation": "None. No registrations or payments created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "English Drama ids are in the language_courses collection (program english-literature). Run pytest backend/tests/test_english_drama.py and test_literature_faculty.py. Production DB was not verified (no access).",
+  "rca of the issue": "The hub description is hardcoded in the PROGRAMS map in LanguageCoursePage.jsx and was not edited along with the seed change."
+}
