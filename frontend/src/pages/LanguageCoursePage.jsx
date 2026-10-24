@@ -185,7 +185,7 @@ export default function LanguageCoursePage({ program }) {
                   className={`rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
                     track === t ? "border-forest bg-forest text-bone" : "border-border bg-white text-foreground/60 hover:border-forest/40"
                   }`}>
-                  {t}
+                  {t === "All" ? "All tracks" : t}
                 </button>
               ))}
               {tracks.length === 0 && COURSE_CATEGORIES.map((c) => (

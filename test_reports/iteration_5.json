@@ -1,0 +1,33 @@
+{
+  "summary": "Tested the English Literature + AI and Digital Turn in Literature courses, the Tutors page, the admin Faculty CMS and regressions. Backend: 13/13 pytest passed. english-literature has 36 modules: 12 submodules x 3 levels, tracks 'Literary Forms and Genres' and 'Literary Periods', audience GCSE/A-Level/'Undergraduate / University', 6 lessons each, prices 20/25/30. ai-digital-literature has 24 modules across 2 tracks, instructor Dr Ayaz Afsar, prices 20/25/30. ielts/toefl/english-language still have 6 modules each; total is 78, so nothing was seeded twice. GET /api/content/faculty is public and returns the 4 faculty in order. Anonymous POST/PUT return 401. Admin PUT merges and persists changes (reverted afterwards). Admin POST validates input (422) and create/delete work. Frontend: the listing pages show 36/24 cards. Track and level filters give correct counts (e.g. Periods+Advanced=8, AI Tools+Advanced=4). The price shows '$X /lesson' and matches the level. Register opens the modal without navigating (no payment made). Cards link to /language-course/:id. Detail pages are correct: breadcrumb links to the right hub, audience/track chips, 6 curriculum lessons, price, the Register & pay modal, and an lc-course-tutor link to /tutors. The Quranic detail page has a course-tutor line linking to /tutors. The Services dropdown has both new items, and nav-link-tutors / mobile-nav-tutors work. /tutors shows faculty-card-0..3 with correct data, and the course chips link to the hubs. The admin 'Faculty (Tutors page)' tab can edit a bio, the change shows on /tutors, and it was reverted. Regressions: IELTS keeps its category filters and has no track filters; the Online Tutoring tutors collection is unchanged; there is no horizontal overflow at 390px.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TutorsPage initials()", "issue": "'Dr Shaheen uz Zaman' renders the avatar as 'Su' (from 'Shaheen' and 'uz'). Should be 'SZ': use the first and last words, or skip lowercase particles.", "selector": "[data-testid='faculty-card-2']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/english-literature-courses and /ai-digital-literature-courses at mobile 390px", "issues": ["The track and level filter rows each start with an 'ALL' button. The separator is hidden on mobile (hidden sm:block), so the two 'ALL' buttons sit next to each other and are confusing. Consider labelling them 'All tracks' / 'All levels' or putting them on separate rows."]},
+      {"screen": "LanguageCourseDetailPage / CourseDetailPage hero", "issues": ["The tutor name appears 3 times: the new 'Tutor:' line, the meta row (User2 icon) and the 'Your instructor' card. The instructor card still says the generic 'Qualified instructor, LearnYourWay faculty'. It could show the faculty qualification/institution instead."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_literature_faculty.py", "/app/test_reports/pytest/pytest_literature.xml"],
+  "action_items": [
+    "LOW: fix initials for 'Dr Shaheen uz Zaman' on /tutors (shows 'Su')",
+    "LOW (optional): tell apart the two 'ALL' filter buttons on mobile in LanguageCoursePage",
+    "LOW (optional): remove the duplicated tutor name in the detail page hero, or enrich the 'Your instructor' card with faculty data"
+  ],
+  "critical_code_review_comments": [
+    "Course 'instructor' is a free-text string with no link to the faculty collection. If an admin renames a faculty member, the course instructor names do not update. Consider a faculty_id reference, or document this for the admin.",
+    "Startup seeding for the literature programs only runs when count_documents({program})==0. This is good for adding only the new data to the live DB. However, if an admin ever deletes every module of a program, the modules will be seeded again on the next restart.",
+    "Online Tutoring tutors use different spellings ('Dr Shaheen-uz-Zaman', 'Dr Awais Wassi') from the faculty records ('Dr Shaheen uz Zaman', 'Dr Awais Wasi'). This was left unchanged on purpose per the user, but the inconsistency may be worth pointing out to them.",
+    "In LanguageCourseDetailPage, the not-found state's 'Back to courses' link is hardcoded to /ielts-courses.",
+    "server.py is about 1930 lines and should be split into routers. The course data has been moved out into literature_seed.py, which helps."
+  ],
+  "updated_files": ["/app/backend/tests/test_literature_faculty.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% functional (1 low-severity cosmetic bug)"},
+  "seed_data_creation": "None kept. The temporary TEST_Tutor faculty record was created and deleted. The Dr Awais Wasi bio was edited and restored to ''.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use admin creds from /app/memory/test_credentials.md. Expected language_courses total is 78 (18 legacy + 36 EL + 24 AI). The faculty collection has 4 docs, separate from the 'tutors' collection (Online Tutoring, 7 docs). Track filter testids are lc-filter-track-{slug}, e.g. lc-filter-track-literary-periods and lc-filter-track-ai-changing-literature. Quranic detail route is /quranic-studies/:id. urllib requests from the playwright sandbox get 403, so use page.request instead. No payments were completed."
+}

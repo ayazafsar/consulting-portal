@@ -166,3 +166,10 @@ kinetic masked hero, editorial marquee, parallax).
 ## Fix (2026-06): Course detail pages (Quranic + language) show DB price "$X /course" in Tutoring style inside enroll card (when price > 0). Tested iteration_3.json
 
 ## 2026-06: Listing cards show "$X /lesson" next to Register (price>0); detail label changed to /lesson. Tested iteration_4.json
+
+## 2026-06: English Literature + AI and Digital Turn in Literature + Tutors page
+- backend/literature_seed.py: 36 English Lit modules (12 submodules x 3 levels, tracks Forms&Genres / Periods, audience GCSE/A-Level/Undergraduate) + 24 AI modules (8 x 3, 2 tracks); prices $20/$25/$30 by level; stored in language_courses (programs english-literature, ai-digital-literature)
+- Startup seeds a program only when it has 0 docs (safe for production: adds new data only); faculty collection seeded when empty
+- Routes /english-literature-courses, /ai-digital-literature-courses (Services menu), /tutors (navbar); track filters; audience/track chips; "Tutor:" line on all course detail pages
+- Admin Content Editor: "Faculty (Tutors page)" tab (editable); Online Tutoring tutors untouched
+- Tested iteration_5.json (backend 13/13, frontend 100%)

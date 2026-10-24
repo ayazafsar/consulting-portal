@@ -14,7 +14,7 @@ const COURSE_PATHS = {
 };
 
 const initials = (name) =>
-  name.replace(/^Dr\.?\s+/i, "").split(" ").map((w) => w[0]).filter(Boolean).slice(0, 2).join("");
+  name.replace(/^Dr\.?\s+/i, "").split(" ").map((w) => w[0]).filter((c) => c && c === c.toUpperCase()).slice(0, 2).join("");
 
 function FacultyCard({ tutor, index }) {
   return (
