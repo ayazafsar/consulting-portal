@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from literature_seed import LITERATURE_COURSES_SEED, FACULTY_SEED
+from literature_seed import LITERATURE_COURSES_SEED, FACULTY_SEED, ENGLISH_DRAMA_SEED
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).parent
@@ -1888,6 +1888,10 @@ async def startup():
             docs = [{**d, "id": str(uuid.uuid4())} for d in LITERATURE_COURSES_SEED if d["program"] == program]
             await db.language_courses.insert_many(docs)
             logger.info(f"Seeded language_courses program {program} ({len(docs)} docs)")
+    for d in ENGLISH_DRAMA_SEED:
+        if not await db.language_courses.find_one({"program": d["program"], "title": d["title"]}):
+            await db.language_courses.insert_one({**d, "id": str(uuid.uuid4())})
+            logger.info(f"Seeded language course {d['title']}")
     await seed_collection("faculty", FACULTY_SEED)
     await seed_collection("blogs", BLOGS_SEED)
     async for blog in db.blogs.find({"word_count": {"$exists": False}}):

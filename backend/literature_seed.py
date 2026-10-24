@@ -286,8 +286,27 @@ def _build(items, program, category, framing, outcomes_tpl, start_order):
     return docs
 
 
+ENGLISH_DRAMA = [
+    ("English Drama", "Literary Forms and Genres", "Dr Awais Wasi",
+     "Study the three great genres of English drama — tragedy, comedy, and historical plays — and how playwrights shape meaning through dialogue, action, and performance.",
+     {"Beginner": ["What makes a play: script, stage, and audience", "Tragedy: the tragic hero and the fatal flaw",
+                   "Comedy: confusion, wit, and happy endings", "Historical plays: kings, power, and the nation on stage",
+                   "Analysing a scene: dialogue, stage directions, and soliloquy", "Writing a GCSE response on a Shakespeare play"],
+      "Intermediate": ["Aristotle's Poetics and the shape of tragedy", "Shakespearean and revenge tragedy: Hamlet and The Spanish Tragedy",
+                       "Comedy of manners from Jonson to Wilde", "Shakespeare's history plays: the Henriad and kingship",
+                       "Drama in performance: staging, production, and interpretation", "A-Level comparative drama essay workshop"],
+      "Advanced": ["Theories of tragedy: Hegel, Nietzsche, and Raymond Williams", "Modern tragedy: Miller, Beckett, and the death of the hero",
+                   "Comic theory: Bergson, Frye, and the carnivalesque", "New Historicism and the history play",
+                   "Performance studies and adaptation of English drama", "Research seminar: an independent drama dissertation"]}),
+]
+
+ENGLISH_DRAMA_SEED = _build(ENGLISH_DRAMA, "english-literature", "Literature", LEVEL_FRAMING, LEVEL_OUTCOMES, 0)
+for _i, _d in enumerate(ENGLISH_DRAMA_SEED):
+    _d["order"] = 108 + (_i + 1) * 0.25
+
 LITERATURE_COURSES_SEED = (
     _build(ENGLISH_LITERATURE, "english-literature", "Literature", LEVEL_FRAMING, LEVEL_OUTCOMES, 100)
+    + ENGLISH_DRAMA_SEED
     + _build(AI_LITERATURE, "ai-digital-literature", "AI and Digital Turn in Literature",
              AI_LEVEL_FRAMING, AI_LEVEL_OUTCOMES, 200)
 )
