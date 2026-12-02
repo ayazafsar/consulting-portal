@@ -1,15 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Hero } from "../components/landing/Hero";
-import { Marquee } from "../components/Marquee";
 import { TrustBar } from "../components/landing/TrustBar";
-import { Problem } from "../components/landing/Problem";
 import { Services } from "../components/landing/Services";
 import { HowItWorks } from "../components/landing/HowItWorks";
 import { WhyUs } from "../components/landing/WhyUs";
-import { SuccessStories } from "../components/landing/SuccessStories";
 import { LeadCapture } from "../components/landing/LeadCapture";
 import { FAQ } from "../components/landing/FAQ";
-import { FinalCTA } from "../components/landing/FinalCTA";
 import { track } from "../lib/api";
 
 export default function LandingPage() {
@@ -35,16 +31,12 @@ export default function LandingPage() {
   return (
     <main>
       <Hero />
-      <Marquee />
-      <TrustBar />
-      <Problem />
       <Services />
       <HowItWorks />
       <WhyUs />
-      <SuccessStories />
+      <TrustBar />
       <LeadCapture />
       <FAQ />
-      <FinalCTA />
     </main>
   );
 }

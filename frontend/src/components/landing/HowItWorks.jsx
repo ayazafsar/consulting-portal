@@ -1,5 +1,4 @@
 import { PhoneCall, ClipboardCheck, Map, LifeBuoy } from "lucide-react";
-import { useLeadModal } from "../../context/LeadModalContext";
 import { Reveal, SectionHeading } from "../Reveal";
 
 const STEPS = [
@@ -26,7 +25,6 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
-  const { openLeadForm } = useLeadModal();
 
   return (
     <section id="how-it-works" data-testid="how-it-works-section" className="bg-bone py-20 lg:py-28">
@@ -62,15 +60,6 @@ export function HowItWorks() {
           </div>
         </div>
 
-        <Reveal delay={0.25} className="mt-14 text-center">
-          <button
-            data-testid="how-it-works-cta"
-            onClick={() => openLeadForm("how_it_works_section")}
-            className="rounded-full bg-forest px-8 py-4 font-display text-base font-bold text-bone transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(19,78,58,0.35)]"
-          >
-            Start with Step One — It's Free
-          </button>
-        </Reveal>
       </div>
     </section>
   );

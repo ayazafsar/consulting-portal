@@ -17,7 +17,7 @@ const REASONS = [
   {
     icon: Globe2,
     title: "Cross-system experience",
-    copy: "Admissions, visas, and careers across 15+ countries and education systems — we've navigated them all.",
+    copy: "Admissions, visas, and careers across many countries and education systems — we've navigated them all.",
     large: false,
   },
   {

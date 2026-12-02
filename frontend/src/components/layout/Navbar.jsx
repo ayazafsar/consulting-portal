@@ -11,24 +11,44 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "../ui/sheet";
 import { useAuth } from "../../context/AuthContext";
 import { useLeadModal } from "../../context/LeadModalContext";
 import { ChevronMark, Wordmark } from "../ChevronMark";
-import { SERVICE_CATEGORIES, RESOURCE_CATEGORIES, PROGRAM_CATEGORIES } from "../../data/categories";
+import { SERVICE_CATEGORIES, RESOURCE_CATEGORIES, PROGRAM_CATEGORIES, CATEGORIES } from "../../data/categories";
+
+const cat = (slug) => CATEGORIES.find((c) => c.slug === slug);
+const MAIN_LINKS = [
+  { label: "Admissions", to: "/services/admission-guidance", id: "admissions" },
+  { label: "Career Counselling", to: "/services/career-planning", id: "career-counselling" },
+  { label: "IELTS and TOEFL", items: [cat("ielts-courses"), cat("toefl-courses")], id: "ielts-toefl" },
+  { label: "Quranic Studies", to: "/quranic-studies", id: "quranic-studies" },
+  { label: "English Literature", to: "/english-literature-courses", id: "english-literature" },
+  { label: "AI and Digital Turn in Literature", to: "/ai-digital-literature-courses", id: "ai-digital-literature" },
+  { label: "Tutoring", to: "/services/online-tutoring", id: "tutoring" },
+  { label: "Training", to: "/training", id: "training" },
+];
+const MAIN_SLUGS = ["admission-guidance", "career-planning", "ielts-courses", "toefl-courses", "quranic-studies",
+  "english-literature-courses", "ai-digital-literature-courses", "online-tutoring", "training"];
+const MORE_ITEMS = [
+  { slug: "home", path: "/", name: "Home", tagline: "Back to the LearnYourWay homepage." },
+  { slug: "about", path: "/about", name: "About", tagline: "Who we are and how we work." },
+  { slug: "tutors", path: "/tutors", name: "Tutors", tagline: "Meet our doctoral-qualified faculty." },
+  ...CATEGORIES.filter((c) => !MAIN_SLUGS.includes(c.slug)),
+];
 
 const linkClass = ({ isActive }) =>
-  `text-sm font-medium transition-colors duration-200 ${
+  `whitespace-nowrap text-[13px] font-medium transition-colors duration-200 ${
     isActive ? "text-forest" : "text-foreground/60 hover:text-forest"
   }`;
 
-function NavDropdown({ label, items, testId }) {
+function NavDropdown({ label, items, testId, align = "start" }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         data-testid={testId}
-        className="group flex items-center gap-1 text-sm font-medium text-foreground/60 outline-none transition-colors duration-200 hover:text-forest data-[state=open]:text-forest"
+        className="group flex items-center gap-1 whitespace-nowrap text-[13px] font-medium text-foreground/60 outline-none transition-colors duration-200 hover:text-forest data-[state=open]:text-forest"
       >
         {label}
         <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={14} className="w-80 rounded-2xl border-border bg-white p-2 shadow-xl">
+      <DropdownMenuContent align={align} sideOffset={14} className="max-h-[75vh] w-80 overflow-y-auto rounded-2xl border-border bg-white p-2 shadow-xl">
         {items.map((item) => (
           <DropdownMenuItem key={item.slug} asChild className="cursor-pointer rounded-xl px-3 py-3 focus:bg-secondary">
             <Link to={item.path} data-testid={`nav-link-${item.slug}`} className="flex items-start justify-between gap-3">
@@ -73,36 +93,26 @@ export function Navbar() {
           : "border-b border-transparent bg-bone/60 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" data-testid="nav-logo" className="flex items-center gap-3">
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-6 justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" data-testid="nav-logo" className="flex shrink-0 items-center gap-3">
           <ChevronMark className="h-8 w-auto" />
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" data-testid="nav-desktop-menu">
-          <NavLink to="/" end className={linkClass} data-testid="nav-link-home">
-            Home
-          </NavLink>
-          <NavLink to="/about" className={linkClass} data-testid="nav-link-about">
-            About
-          </NavLink>
-          <NavDropdown label="Services" items={SERVICE_CATEGORIES} testId="nav-services-dropdown" />
-          <NavLink to="/tutors" className={linkClass} data-testid="nav-link-tutors">
-            Tutors
-          </NavLink>
-          <NavLink to="/quranic-studies" className={linkClass} data-testid="nav-link-quranic-studies">
-            Quranic Studies
-          </NavLink>
-          <NavDropdown label="Resources" items={RESOURCE_CATEGORIES} testId="nav-resources-dropdown" />
-          <NavLink to="/training" className={linkClass} data-testid="nav-link-training">
-            Training
-          </NavLink>
-          <NavLink to="/interview-prep" className={linkClass} data-testid="nav-link-interview-prep">
-            Interview Prep
-          </NavLink>
+        <nav className="hidden items-center gap-4 xl:flex" data-testid="nav-desktop-menu">
+          {MAIN_LINKS.map((l) =>
+            l.items ? (
+              <NavDropdown key={l.id} label={l.label} items={l.items} testId={`nav-main-${l.id}`} />
+            ) : (
+              <NavLink key={l.id} to={l.to} className={linkClass} data-testid={`nav-main-${l.id}`}>
+                {l.label}
+              </NavLink>
+            )
+          )}
+          <NavDropdown label="More" items={MORE_ITEMS} testId="nav-more-dropdown" align="end" />
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 xl:flex">
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger data-testid="nav-user-menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-sm font-bold text-bone outline-none">
@@ -148,7 +158,7 @@ export function Navbar() {
           <button
             data-testid="nav-book-call-btn"
             onClick={() => openLeadForm("navbar")}
-            className="group relative overflow-hidden rounded-full bg-gold px-5 py-2.5 font-display text-sm font-bold text-forest-deep transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(212,175,55,0.4)]"
+            className="group relative hidden overflow-hidden rounded-full bg-gold px-5 py-2.5 2xl:block font-display text-sm font-bold text-forest-deep transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(212,175,55,0.4)]"
           >
             Book a Free Call
           </button>
@@ -156,7 +166,7 @@ export function Navbar() {
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <button data-testid="mobile-menu-btn" className="rounded-lg p-2 text-forest-deep lg:hidden" aria-label="Open menu">
+            <button data-testid="mobile-menu-btn" className="rounded-lg p-2 text-forest-deep xl:hidden" aria-label="Open menu">
               <Menu className="h-6 w-6" />
             </button>
           </SheetTrigger>
@@ -167,6 +177,13 @@ export function Navbar() {
               <Wordmark />
             </div>
             <nav className="mt-8 flex flex-col gap-1">
+              {MAIN_LINKS.flatMap((l) => (l.items ? l.items.map((c) => ({ label: c.name, to: c.path, id: c.slug })) : [l])).map((l) => (
+                <Link key={l.id} to={l.to} onClick={() => setMobileOpen(false)} data-testid={`mobile-nav-main-${l.id}`}
+                  className="rounded-xl px-3 py-3 font-display text-base font-semibold text-forest-deep hover:bg-secondary">
+                  {l.label}
+                </Link>
+              ))}
+              <div className="my-2 border-t border-border" />
               <Link to="/" onClick={() => setMobileOpen(false)} data-testid="mobile-nav-home"
                 className="rounded-xl px-3 py-3 font-display text-base font-semibold text-forest-deep hover:bg-secondary">
                 Home

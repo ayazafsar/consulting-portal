@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useScroll } from "framer-motion";
-import { ArrowRight, Star, CalendarCheck, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck } from "lucide-react";
 import { useLeadModal } from "../../context/LeadModalContext";
 import { scrollToId, track } from "../../lib/api";
 import { ChevronMark } from "../ChevronMark";
@@ -100,12 +100,10 @@ export function Hero() {
               </span>
             </motion.div>
 
-            <h1 className="mt-7 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-bone sm:text-5xl lg:text-6xl">
-              <MaskedLine delay={0.15}>Personalized Education</MaskedLine>
-              <MaskedLine delay={0.28}>&amp; Career Guidance</MaskedLine>
-              <MaskedLine delay={0.41}>
-                That Gets You{" "}
-                <em className="font-editorial font-medium italic text-gold">Real&nbsp;Results.</em>
+            <h1 className="mt-7 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-bone sm:text-4xl lg:text-5xl" data-testid="hero-headline">
+              <MaskedLine delay={0.15}>Expert Guidance for International Admissions, Scholarships, and Career Growth —</MaskedLine>
+              <MaskedLine delay={0.32}>
+                <em className="font-editorial font-medium italic text-gold">Serving Students in Pakistan and the UK.</em>
               </MaskedLine>
             </h1>
 
@@ -116,8 +114,7 @@ export function Hero() {
               className="mt-6 max-w-xl text-base leading-relaxed text-emerald-100/70 sm:text-lg"
               data-testid="hero-subheadline"
             >
-              We help students and professionals choose the right academic and career path with
-              clarity, confidence, and expert guidance.
+              Personalized education and career guidance
             </motion.p>
 
             <motion.div
@@ -148,22 +145,6 @@ export function Hero() {
               </button>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 1 }}
-              className="mt-9 flex items-center gap-3"
-              data-testid="hero-trust-row"
-            >
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-gold text-gold" />
-                ))}
-              </div>
-              <p className="text-sm text-emerald-100/60">
-                Trusted by <span className="font-semibold text-bone">500+</span> students, parents &amp; professionals
-              </p>
-            </motion.div>
           </div>
 
           <div className="relative hidden lg:col-span-5 lg:block" style={{ perspective: 1100 }}>
@@ -188,12 +169,6 @@ export function Hero() {
                 </p>
               </div>
 
-              <FloatPill icon={TrendingUp} className="-right-5 top-10" delay={1.15}>
-                98% admission success
-              </FloatPill>
-              <FloatPill icon={Users} className="-left-7 bottom-24" delay={1.35}>
-                500+ clients guided
-              </FloatPill>
               <FloatPill icon={CalendarCheck} className="-bottom-5 right-10" delay={1.55}>
                 Free 30-min strategy call
               </FloatPill>
