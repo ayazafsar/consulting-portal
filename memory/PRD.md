@@ -175,3 +175,5 @@ kinetic masked hero, editorial marquee, parallax).
 - Tested iteration_5.json (backend 13/13, frontend 100%)
 
 ## 2026-06: English Drama submodule (Tragedy, Comedy, Historical Plays) x 3 levels added to English Literature (39 modules); title-based idempotent seed for production. Tested iteration_6.json
+
+## 2026-12: Homepage shortened (Hero, Services, Process, Why Us, Testimonials, Lead form, FAQ; removed Marquee/Problem/SuccessStories/FinalCTA and fake stats); new hero headline; meta slogan; navbar replaced with 8 main links + More dropdown (desktop >=1280, CTA >=1536). Tested iteration_7.json

@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only test of homepage shortening + new navigation (iteration 7). All requested checks passed: section order Hero>Services>HowItWorks>WhyUs>Trust>LeadCapture>FAQ; no marquee/problem/success-stories/final-CTA/how-it-works-cta/hero-trust-row; no '500+','98%','15+' text. Hero headline/subheadline match the requested text. Hero CTAs work (modal opens; services scrolls to just under the navbar). Desktop nav at 1280/1440/1920: all 8 main links have the correct hrefs, the IELTS/TOEFL dropdown is correct, and More contains Home/About/Tutors/Educational Consultation/Visa Support/English Language/Blogs/Resource Hub/Research Papers/Interview Prep. No horizontal overflow. Book a Free Call shows only at 1920 (2xl). All 18 target routes render real pages. Hamburger menu at 1024 and 390: main links come first with IELTS/TOEFL split, then Home/About/Tutors, then the groups; links navigate and close the sheet. A LeadCapture submission with delivered@resend.dev returned 201, showed the success state and appeared in the admin inbox. The admin user menu (Leads/Content/Logout) works at 1280 and 1920.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Hero headline", "issues": ["The two MaskedLine block spans join with no space, so the DOM textContent reads 'Career Growth —Serving Students...'. It looks correct on screen, but SEO, screen readers and copy-paste get no space after the em dash. Fix: add {' '} after the em dash or a trailing space inside the first line."]},
+      {"screen": "Mobile sheet", "issues": ["Main links are repeated in the Services/Programs groups below (IELTS, TOEFL, Quranic Studies, Training, Admission Guidance, Online Tutoring, Career Planning, English Lit, AI Lit). The list is long and redundant. Consider filtering MAIN_SLUGS out of the group lists, as the desktop More menu already does."]},
+      {"screen": "Navbar (unscrolled, over dark hero)", "issues": ["Nav link text (foreground/60) on the translucent bone/60 bar over the dark green hero has fairly low contrast (looks grey on grey-green). Consider a stronger text color."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: add a space between the hero headline lines so textContent reads correctly",
+    "Optional: remove duplicate main links from the mobile sheet group lists",
+    "Optional: increase navbar link contrast in the unscrolled state"
+  ],
+  "critical_code_review_comments": [
+    "Navbar.jsx MORE_ITEMS mixes synthetic items (home/about/tutors) with CATEGORIES. This is fine, but the 'home' slug produces nav-link-home and there is no collision today.",
+    "Mobile sheet does not apply the MAIN_SLUGS filter to the group lists (desktop More does), which causes the duplication."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "Created 1 lead 'TEST_Nav Iter7' (delivered@resend.dev, id b0e88026-d285-4cd5-890a-f779c87240d0). There is no DELETE endpoint for leads, so I deleted it by id directly from MongoDB. No other data was modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Homepage and nav were verified in iteration 7. Nav breakpoint: desktop at xl (>=1280), Book-a-Call at 2xl (>=1536). Lead intake idPrefix is 'inline-intake' for LeadCapture. There is no lead DELETE API, so clean up test leads by id in Mongo."
+}

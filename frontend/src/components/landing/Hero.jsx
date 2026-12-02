@@ -101,7 +101,7 @@ export function Hero() {
             </motion.div>
 
             <h1 className="mt-7 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-bone sm:text-4xl lg:text-5xl" data-testid="hero-headline">
-              <MaskedLine delay={0.15}>Expert Guidance for International Admissions, Scholarships, and Career Growth —</MaskedLine>
+              <MaskedLine delay={0.15}>Expert Guidance for International Admissions, Scholarships, and Career Growth —{" "}</MaskedLine>
               <MaskedLine delay={0.32}>
                 <em className="font-editorial font-medium italic text-gold">Serving Students in Pakistan and the UK.</em>
               </MaskedLine>

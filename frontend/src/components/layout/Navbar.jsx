@@ -203,7 +203,7 @@ export function Navbar() {
               ].map((group) => (
                 <div key={group.label} className="mt-2">
                   <p className="px-3 font-mono text-[10px] uppercase tracking-[0.3em] text-gold-dark">{group.label}</p>
-                  {group.items.map((item) => (
+                  {group.items.filter((item) => !MAIN_SLUGS.includes(item.slug)).map((item) => (
                     <Link key={item.slug} to={item.path} onClick={() => setMobileOpen(false)}
                       data-testid={`mobile-nav-${item.slug}`}
                       className="mt-0.5 block rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/80 hover:bg-secondary">
