@@ -177,3 +177,5 @@ kinetic masked hero, editorial marquee, parallax).
 ## 2026-06: English Drama submodule (Tragedy, Comedy, Historical Plays) x 3 levels added to English Literature (39 modules); title-based idempotent seed for production. Tested iteration_6.json
 
 ## 2026-12: Homepage shortened (Hero, Services, Process, Why Us, Testimonials, Lead form, FAQ; removed Marquee/Problem/SuccessStories/FinalCTA and fake stats); new hero headline; meta slogan; navbar replaced with 8 main links + More dropdown (desktop >=1280, CTA >=1536). Tested iteration_7.json
+
+## 2026-12: Static frontend build packaged at /app/learnyourway-frontend-static.zip (build dir /app/static-build), API base https://learnyourwayconsultants.com, includes _redirects + .htaccess SPA fallback
